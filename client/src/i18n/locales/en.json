@@ -1,0 +1,19 @@
+{
+  "appName": "CaseBridge",
+  "disclaimer": "Information on this site is not legal advice.",
+  "home": {
+    "title": "CaseBridge",
+    "intro": "Law firm website and client portal."
+  },
+  "health": {
+    "title": "System status",
+    "checking": "Checking the API…",
+    "up": "The API and database are running.",
+    "down": "The API cannot be reached.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  }
+}

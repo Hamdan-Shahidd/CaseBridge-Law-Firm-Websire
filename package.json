@@ -1,0 +1,35 @@
+{
+  "name": "casebridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "scripts": {
+    "dev": "npm run build:shared && concurrently --kill-others-on-fail --names shared,api,web --prefix-colors gray,blue,green \"npm run dev -w @casebridge/shared\" \"npm run dev -w @casebridge/server\" \"npm run dev -w @casebridge/client\"",
+    "build:shared": "npm run build -w @casebridge/shared",
+    "build": "npm run build:shared && npm run build -w @casebridge/server && npm run build -w @casebridge/client",
+    "lint": "npm run build:shared && eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build:shared && npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.0.7",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

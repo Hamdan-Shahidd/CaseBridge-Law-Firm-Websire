@@ -1,0 +1,24 @@
+# Development services only. Ports are bound to 127.0.0.1 so they are not reachable from the network.
+name: casebridge
+
+services:
+  mongodb:
+    # A single-node replica set, so transactions work.
+    image: mongodb/mongodb-atlas-local:8.0
+    hostname: casebridge-mongodb
+    ports:
+      - '127.0.0.1:27017:27017'
+    volumes:
+      - mongodb-data:/data/db
+      - mongodb-config:/data/configdb
+
+  mailpit:
+    # Catches all outgoing email. Web inbox: http://localhost:8025
+    image: axllent/mailpit:v1.34
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  mongodb-data:
+  mongodb-config:

@@ -1,0 +1,84 @@
+# CaseBridge
+
+Law firm website and client portal for Pakistani firms.
+
+- `docs/SPEC.md` is the source of truth for features.
+- `docs/PLAN.md` holds the decisions, libraries, slice order and risks. Follow its slice order, and update it when a decision changes.
+
+## Stack
+
+- `client/`: React 19, Vite, TypeScript, Tailwind 4, shadcn/ui, React Router, TanStack Query, React Hook Form + Zod, i18next
+- `server/`: Node 24, Express 5, TypeScript, Mongoose, Zod, pino
+- `shared/`: Zod schemas, types and enums used by both
+- `ai-service/`: Python 3.12, FastAPI, managed with uv. AI features only; it never touches MongoDB.
+
+## Commands
+
+Run from the repo root.
+
+```bash
+npm install                  # all npm workspaces
+docker compose up -d         # MongoDB :27017 and Mailpit (inbox at http://localhost:8025)
+npm run dev                  # shared watcher, API :4000, web :5173
+npm run lint                 # ESLint + Prettier check
+npm run typecheck
+npm test                     # server and client
+npm run build
+npm run format               # Prettier on everything
+```
+
+One workspace or one test file:
+
+```bash
+npm test -w @casebridge/server -- src/config/__tests__/env.test.ts
+npm test -w @casebridge/client
+```
+
+AI service:
+
+```bash
+uv run --directory ai-service uvicorn app.main:app --reload --port 8000
+cd ai-service && uv run pytest
+cd ai-service && uv run ruff check . && uv run ruff format --check . && uv run pyright
+```
+
+First run: copy `.env.example` to `.env` in `server/`, `client/` and `ai-service/`.
+
+## Layout
+
+- Server: `server/src/modules/<module>/`, with tests in `__tests__/`
+- Client: `client/src/features/<module>/{api,components,pages}`; routes and layouts in `app/`; shadcn components in `components/ui/`
+
+## Rules
+
+- Every route: Zod validation, auth and role check, and an audit log entry for case, document or user access.
+- Responses are `{ data }` or `{ error: { code, message } }`. Never leak stack traces.
+- Access: Admin and Staff see all cases. Lawyers see only cases they are assigned to. Clients see only their own cases, and only documents marked `visibility=client`. Internal notes never reach `/portal`.
+- Records are deactivated, never hard-deleted.
+- Times are stored in UTC and shown in Asia/Karachi.
+- Names accept Urdu script as well as Roman.
+- Every UI string goes through i18next, and layouts use direction-safe classes so Urdu can be right to left.
+- Write or update tests with every feature. Run the `verify` skill before committing.
+- Never commit `.env` files or real client data. Seed data is fake.
+- Public copy follows the `legal-content-rules` skill: no "best lawyer" wording, rankings or win-rate claims, and no legal advice from the AI.
+- Solo developer on free tiers (only the domain is paid). Say so before adding anything that needs a card or a paid plan.
+
+## Gotchas
+
+- `shared/` compiles to `dist/`. After editing it, run `npm run build:shared` before using a single workspace's scripts.
+- Relative imports in `server/` and `shared/` end in `.js` (Node ESM).
+- Express 5 makes `req.query` read-only. Read parsed input from `res.locals.validated`.
+- Mongoose `sanitizeFilter` is on, so wrap your own query operators in `mongoose.trusted()`.
+- Locally the API port is `API_PORT`; hosts set `PORT`.
+- TypeScript stays on 6.0 until typescript-eslint supports 7.
+- The AI service tests use `httpx2`, not `httpx`.
+- A hook runs ESLint `--fix` and Prettier on each file changed with the Edit or Write tools. After changing files through a shell command, run `npm run format` and `npm run lint`. The hook does not cover Python; use ruff.
+
+## Project skills
+
+| Skill                 | Use it when                                                                       |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `casebridge-api`      | Adding or changing anything in `server/` or an API contract in `shared/`          |
+| `casebridge-ui`       | Adding or changing pages, components, forms or styles in `client/`                |
+| `legal-content-rules` | Writing public page copy, email templates, chatbot prompts or AI drafting prompts |
+| `verify`              | Before every commit, and when asked whether everything passes                     |
