@@ -1,21 +1,29 @@
 import { randomUUID } from 'node:crypto';
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Env } from './config/env.js';
+import { mountRoutes } from './http/routes.js';
+import { createRequireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
+import { requireTrustedOrigin } from './middleware/origin.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
+import { authRoutes } from './modules/auth/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
+import type { Notifier } from './modules/notify/notifier.js';
+import { adminUserRoutes } from './modules/users/routes.js';
 
 export interface AppDependencies {
   env: Env;
   logger: Logger;
+  notifier: Notifier;
   isDatabaseUp: () => boolean;
 }
 
-export function createApp({ env, logger, isDatabaseUp }: AppDependencies): Express {
+export function createApp({ env, logger, notifier, isDatabaseUp }: AppDependencies): Express {
   const app = express();
   app.set('trust proxy', env.TRUST_PROXY);
 
@@ -36,6 +44,7 @@ export function createApp({ env, logger, isDatabaseUp }: AppDependencies): Expre
   );
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));
+  app.use(cookieParser());
 
   // Not rate limited: hosting health checks and the keep-alive pinger call it often.
   app.use('/health', healthRoutes(isDatabaseUp));
@@ -44,9 +53,14 @@ export function createApp({ env, logger, isDatabaseUp }: AppDependencies): Expre
     '/api',
     createRateLimiter({ windowMs: env.RATE_LIMIT_WINDOW_MS, limit: env.RATE_LIMIT_MAX }),
   );
+  app.use('/api', requireTrustedOrigin(env.CORS_ORIGINS));
   app.use(express.json({ limit: '100kb' }));
 
-  // Feature routers are mounted here under /api/v1, starting with auth.
+  mountRoutes(
+    app,
+    [...authRoutes({ env, notifier }), ...adminUserRoutes({ env, notifier })],
+    createRequireAuth(env),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);

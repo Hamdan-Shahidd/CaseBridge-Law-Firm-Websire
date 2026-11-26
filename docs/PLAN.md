@@ -100,7 +100,20 @@ The AI service returns draft content as structured sections. Express stores it a
 - **TypeScript stays on 6.0.** typescript-eslint does not support 7 yet.
 - **`shared/` compiles to `dist/`.** Root scripts and `npm run dev` build it; run `npm run build:shared` after editing it if you run one workspace's scripts on their own.
 - **API port:** `API_PORT` locally. Hosts set `PORT`, used when `API_PORT` is unset.
-- **Libraries join when first used.** Not installed yet: auth, uploads, storage, email, jobs, `.ics`, `.docx`, `mongodb-memory-server` (slice 1), TanStack Table, FullCalendar, Tiptap, date-fns.
+- **Libraries join when first used.** Not installed yet: uploads, storage, `.ics`, `.docx`, TanStack Table, FullCalendar, Tiptap, date-fns.
+
+### M1 notes (slices 1–4, built)
+
+The approved design is in `docs/M1-PLAN.md`. Changes made while building it:
+
+- **Collections:** sessions and one-time links are separate collections, `authSessions` and `authTokens` (section 5 below).
+- **Access cookie lifetime:** the access cookie lives as long as the session (7 days idle), while the JWT inside it still expires after 15 minutes. With a 15-minute cookie the browser dropped it, so the API could never answer `TOKEN_EXPIRED` and the client could not tell "expired" from "signed out".
+- **Logout is public**, so signing out works after the access token has expired.
+- **Lock email** links to the forgot-password page instead of carrying its own reset link, so someone guessing passwords cannot make the system send reset links.
+- **Extra Admin action:** reactivate a deactivated user.
+- **Sign-out is a full page load** of `/login` after the server ends the session. Signing out inside the single-page app let the old page's guard redirect to `/login?next=<previous user's page>` (the router shows the new page before its navigation settles). A full load also leaves nothing from the session in memory on shared office computers.
+- **Server tests** run in Vitest's `threads` pool: the default process pool crashed at random on Windows (0xC0000409).
+- **Test database:** `mongodb-memory-server` downloads a MongoDB binary (about 780 MB) into `node_modules/.cache` the first time the server tests run.
 
 ## 3. Free-tier hosting
 
@@ -220,7 +233,9 @@ If time runs short, cut from the bottom: G7, G4, then the G6 reports. The must-h
 | Collection or field | Why |
 | --- | --- |
 | `settings` | Firm details, office hours, the deposit setting, the demo-payment switch. |
-| `authTokens` | Refresh-token sessions, invite tokens and reset tokens, stored hashed with expiry. |
+| `authSessions` | Refresh tokens, stored hashed, grouped into one family per login for rotation and reuse detection. |
+| `authTokens` | One-time invite and password-reset links, stored hashed with expiry. |
+| `notifications.subject`, `.text` | The outbox stores each rendered email, so a retry sends exactly what was first queued. |
 | `caseNotes` | Internal notes in their own collection, so no `/portal` query can return them by accident. |
 | `documents.groupId` | Links the versions of one document. |
 | `faqs` (G2), `drafts` (G3) | The chatbot FAQ list, and AI drafts with status `draft`, `needs_review` or `approved`. |

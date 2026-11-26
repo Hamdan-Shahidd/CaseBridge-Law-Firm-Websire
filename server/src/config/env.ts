@@ -26,6 +26,22 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
+  LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+
+  /** Base URL of the web app, used in email links. */
+  APP_URL: originSchema.default('http://localhost:5173'),
+  /** Signs access tokens. Generate with: node -e "console.log(crypto.randomBytes(48).toString('base64url'))" */
+  JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  /** bcrypt cost. 12 in production; tests use 4 to stay fast. */
+  BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
+
+  SMTP_HOST: z.string().min(1).default('localhost'),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().min(3).default('CaseBridge <no-reply@casebridge.test>'),
+  /** Retries unsent email every minute. Off in tests. */
+  EMAIL_WORKER_ENABLED: z.stringbool().default(true),
 });
 
 export type Env = z.infer<typeof envSchema>;

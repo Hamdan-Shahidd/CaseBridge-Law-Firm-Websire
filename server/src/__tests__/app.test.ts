@@ -1,7 +1,7 @@
 import { apiErrorSchema } from '@casebridge/shared';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createTestApp } from '../test/helpers.js';
+import { createTestApp, TRUSTED_ORIGIN } from '../test/helpers.js';
 
 const errorCode = (body: unknown) => apiErrorSchema.parse(body).error.code;
 
@@ -65,6 +65,7 @@ describe('error responses', () => {
   it('rejects malformed JSON with 400', async () => {
     const response = await request(createTestApp())
       .post('/api/v1/anything')
+      .set('Origin', TRUSTED_ORIGIN)
       .set('Content-Type', 'application/json')
       .send('{"broken":')
       .expect(400);
@@ -75,6 +76,7 @@ describe('error responses', () => {
   it('rejects an oversized body with 413', async () => {
     const response = await request(createTestApp())
       .post('/api/v1/anything')
+      .set('Origin', TRUSTED_ORIGIN)
       .send({ text: 'a'.repeat(200_000) })
       .expect(413);
 

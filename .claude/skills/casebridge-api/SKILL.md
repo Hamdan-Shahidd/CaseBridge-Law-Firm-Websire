@@ -1,65 +1,71 @@
 ---
 name: casebridge-api
-description: API conventions for the CaseBridge Express server - route layout, Zod validation, the data/error response shape, role and record access checks, pagination, audit logging and API tests. Use whenever adding or changing a route, controller, service, Mongoose model, middleware or API test in server/, or an API schema in shared/, even for a small endpoint.
+description: API conventions for the CaseBridge Express server - route table, Zod validation, the data/error response shape, permission and record access checks, the Origin rule, pagination, audit logging, email and API tests. Use whenever adding or changing a route, controller, service, Mongoose model, middleware or API test in server/, or an API schema in shared/, even for a small endpoint.
 ---
 
 # CaseBridge API conventions
 
-The endpoint list is in `docs/SPEC.md` section 5. Feature routes live under `/api/v1`.
-
-Parts marked **(slice N)** are not built yet. The slice that first needs one builds it as described here; see `docs/PLAN.md`.
+The endpoint list is in `docs/SPEC.md` section 5. Feature routes live under `/api/v1`. `modules/users/` is the full worked example.
 
 ## Where code goes
 
 ```text
 server/src/modules/<module>/
-  routes.ts       middleware chain and URL paths only
+  routes.ts       the module's route table: paths, access and middleware
   controller.ts   read validated input, call the service, send the response
-  service.ts      business rules, record access checks, database calls
-  model.ts        Mongoose model
-  schema.ts       schemas only the server needs
+  service.ts      business rules, record access checks, database calls, audit
+  model.ts        Mongoose model (register it in server/src/models.ts)
+  dto.ts          maps a stored record to the shape sent out
   __tests__/
 ```
 
-Schemas and types the client also needs go in `shared/src/` and are exported from `shared/src/index.ts`. `modules/health/routes.ts` is the smallest example: a factory that takes its dependencies and returns a `Router`. Mount new routers in `app.ts`.
+Schemas and types the client also needs go in `shared/src/` and are exported from `shared/src/index.ts`. Validation messages are translation keys from `VALIDATION` in `shared/src/common.ts`.
 
-## Middleware order
+## Routes are data
 
-`rate limit (if needed) → requireAuth → requireRole → validate → controller`
+Declare routes with `route()` from `server/src/http/routes.ts`, return them from a `<module>Routes(deps)` factory, and add that to the list in `app.ts`. Every route must say who may call it:
 
-Authentication comes before validation so strangers learn nothing about the expected input. `requireAuth` and `requireRole` are **(slice 1)**. Login and booking get their own stricter `createRateLimiter`.
+```ts
+route('get', '/api/v1/cases', { permission: 'cases.read' }, validate({ query: q }), list);
+route('post', '/api/v1/auth/login', { public: true, rateLimit: loginLimit }, validate(...), login);
+```
+
+`mountRoutes()` builds the chain: rate limit → `requireAuth` → `requirePermission` → your handlers. Authentication comes before validation so strangers learn nothing about the expected input.
+
+`http/__tests__/route-access.test.ts` reads the same table and calls every route as a visitor and as each role. A new route is covered automatically. A new public route also has to be added to that test's list, which makes it a deliberate choice.
+
+## Permissions
+
+`PERMISSIONS` in `shared/src/permissions.ts` maps each permission to roles. Reuse an existing permission when it fits. Adding or changing one means updating the matrix test's expected table and `docs/M1-PLAN.md`'s scope column.
 
 ## Validation
 
-Every route uses `validate()` for the params, query and body it reads.
+Every route uses `validate()` for the params, query and body it reads. Read the result with `validated()` from `http/request-info.ts`:
 
 ```ts
-router.post('/', validate({ body: createTaskSchema }), createTask);
-
-// controller
-const { body } = res.locals.validated as { body: CreateTask };
+const body = validated<CreateUserRequest>(res.locals, 'body');
 ```
 
-Never read `req.body` or `req.query` after validation: the parsed, stripped values are in `res.locals.validated`. This is what stops extra fields such as `role` reaching the database.
+Never read `req.body` or `req.query` after validation: the parsed, stripped values are in `res.locals.validated`. This is what stops extra fields such as `role` reaching the database. Use `idParamsSchema` for `:id`.
 
 ## Responses and errors
 
 ```ts
-res.status(201).json({ data: toTaskDto(task) } satisfies ApiSuccessBody<TaskDto>);
+res.status(201).json({ data: { user: toUserDto(user) } } satisfies ApiSuccessBody<{ user: User }>);
 
-throw new AppError(409, 'SLOT_TAKEN', 'That slot was just taken');
+throw new AppError(409, 'SLOT_TAKEN', 'That slot was just taken.');
 ```
 
 - Throw `AppError`; the central handler formats it. Express 5 passes async errors on, so no `try/catch` just to forward them.
-- An `AppError` message reaches the user, so it must not contain internal detail.
-- Codes: `VALIDATION_ERROR` 400, `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` or a specific code 409, `RATE_LIMITED` 429.
+- An `AppError` message reaches the user, so it must not contain internal detail. The client shows its own translated text for known codes (`client/src/components/form/errors.ts`), so add new codes there too.
+- Codes: `VALIDATION_ERROR` 400, `UNAUTHENTICATED` / `TOKEN_EXPIRED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, a specific code for 409, `RATE_LIMITED` 429.
 - Never send a Mongoose document. Map it to a DTO that lists each field, so `passwordHash`, internal notes and future fields cannot leak.
 
 ## Access control
 
-Roles are `client`, `lawyer`, `staff`, `admin` (`ROLES` in shared). A visitor has no user.
+`requireAuth` loads the user from the database on every request; `currentUser(res)` returns `{ id, role, name, email, language }`. Roles come from the database, not the token.
 
-Check twice: the role on the route, then the record in the service. A role check alone lets one client read another's case.
+Check twice: the permission on the route, then the record in the service. A role check alone lets one client read another's case.
 
 | Role         | Cases they can reach                     |
 | ------------ | ---------------------------------------- |
@@ -71,38 +77,47 @@ Check twice: the role on the route, then the record in the service. A role check
 - A logged-in user reaching a record or route they may not use gets 403, as the spec's checks require.
 - Documents, hearings, messages and tasks inherit the access of their case.
 - `/portal` routes return client-safe DTOs only: no internal notes, and only `visibility=client` documents.
-- The permission matrix lives in `shared/`, and a test fails when a route is missing from it **(slice 1)**.
+- A role change, deactivation or password reset increments `sessionVersion` and calls `revokeAllSessions()`.
 - `/internal/*` routes accept only the AI service's token, never a user session **(slice 26)**.
+
+## Origin rule
+
+POST, PUT, PATCH and DELETE under `/api` must carry an `Origin` from `CORS_ORIGINS` (`middleware/origin.ts`), which blocks cross-site request forgery. Server-to-server routes (payment webhooks, `/internal`) must be mounted before that middleware, with their own signature or token check.
 
 ## Lists and pagination
 
-Every list is paginated: `?page=1&limit=20`, with `limit` capped at 100.
+Every list is paginated with `paginationQuerySchema` from shared: `?page=1&limit=20`, limit lowered to 100.
 
 ```json
 { "data": { "items": [], "page": 1, "limit": 20, "total": 0 } }
 ```
 
-Put the query schema in `shared/` once and reuse it. Index every filter and sort field.
+Index every filter and sort field. Escape user text before using it in `$regex`.
 
-## Audit log (slice 2)
+## Audit log
 
-Every view, create, change or deactivation of a case, document or user writes to `auditLogs`: `userId`, `action`, `entity`, `entityId`, `ip`, `at`. Call the `audit()` helper from the service after the access check succeeds. The collection is append-only. Downloading a document counts as a view.
+Every view, create, change or deactivation of a case, document or user calls `audit()` (`modules/audit/service.ts`) after the access check succeeds: `action` (`entity.verb`), `entity`, `userId` (the actor), `entityId`, `ip`, and `meta` with field names, never values. The collection is append-only. Downloading a document counts as a view.
 
 ## Data
 
 - `timestamps: true` on every schema. Deactivate (`isActive`, status); never delete users or cases.
 - Store UTC. Convert to Asia/Karachi only for display and for working out slots.
-- `sanitizeFilter` is on: wrap your own operators, as in `{ dueDate: mongoose.trusted({ $lte: end }) }`.
-- Rules that must never break, such as one booking per slot, belong in a database index or a transaction, not only in an `if`.
+- `sanitizeFilter` is on. Wrap each operator object, not the list around them: `{ $or: [{ a: mongoose.trusted({ $lte: x }) }] }`. Wrapping the `$or` array does not cover what is inside, and the query silently matches nothing.
+- Rules that must never break, such as one booking per slot, belong in a database index or an atomic update, not only in an `if`.
 
 ## Side effects and logging
 
-- Email and notifications go through `notify()` **(slice 3)**, never the mail library directly.
-- Log with `req.log`. Never log passwords, tokens, cookies, request bodies, query strings or case facts.
+- Email goes through `notifier.notify({ to, userId, templateKey, data, language })`, never nodemailer directly. Add a template to `DEFAULT_TEMPLATES` in `modules/notify/templates.ts` and follow the `legal-content-rules` skill.
+- Log with `req.log`. Never log passwords, tokens, cookies, email addresses, request bodies, query strings or case facts.
 - New environment variables go in `config/env.ts` and `.env.example` together.
 
 ## Tests
 
-Vitest and Supertest, using `createTestApp` from `server/src/test/helpers.ts`. Database tests use `mongodb-memory-server` in replica-set mode **(slice 1)**.
+Helpers are in `server/src/test/`:
 
-For each route, cover: success, invalid input (400), no session (401), wrong role (403), another user's record (403), the audit entry, and that the response holds no private fields.
+- `useTestDatabase()` at the top of a file gives it its own database on the in-memory replica set.
+- `createTestContext()` gives `{ app, mailer, notifier, routes }`. Await `notifier.idle()` before checking `mailer.sent`.
+- `createUser({ role })`, `signInAs(app, role)` and `browser(app)` (keeps cookies, sends the trusted Origin).
+- `useFakeClock()` moves `Date` for expiry tests; call `vi.useRealTimers()` in `afterEach`.
+
+For each route, cover: success, invalid input (400), another user's record (403), the audit entry, and that the response holds no private fields. The matrix test already covers no session (401) and wrong role (403).

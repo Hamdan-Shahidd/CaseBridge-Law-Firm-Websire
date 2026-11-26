@@ -1,20 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
-import { Providers } from '../Providers';
-import { routes } from '../routes';
-
-function renderApp(path = '/') {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(
-    <Providers>
-      <RouterProvider router={router} />
-    </Providers>,
-  );
-}
 
 const healthy = () =>
   HttpResponse.json({
@@ -29,19 +18,17 @@ const unhealthy = () =>
 
 describe('home page', () => {
   it('reports that the API is running', async () => {
-    server.use(http.get('*/health', healthy));
-
-    renderApp();
+    renderApp('/');
 
     expect(await screen.findByText('The API and database are running.')).toBeInTheDocument();
   });
 
   it('reports a failure and recovers on retry', async () => {
+    renderApp('/');
     server.use(http.get('*/health', unhealthy));
-    renderApp();
     // The query retries once, after about a second, before showing the error.
     const retry = await screen.findByRole('button', { name: 'Try again' }, { timeout: 4000 });
-    expect(screen.getByRole('status')).toHaveTextContent('The API cannot be reached.');
+    expect(screen.getByText('The API cannot be reached.')).toBeInTheDocument();
 
     server.use(http.get('*/health', healthy));
     await userEvent.click(retry);
@@ -50,18 +37,22 @@ describe('home page', () => {
   });
 
   it('shows the not-legal-advice disclaimer', () => {
-    server.use(http.get('*/health', healthy));
-
-    renderApp();
+    renderApp('/');
 
     expect(screen.getByText('Information on this site is not legal advice.')).toBeInTheDocument();
+  });
+
+  it('offers a sign-in link to visitors', async () => {
+    renderApp('/');
+
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 });
 
 describe('unknown route', () => {
-  it('shows the not-found page', () => {
+  it('shows the not-found page', async () => {
     renderApp('/no-such-page');
 
-    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 });

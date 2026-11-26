@@ -25,6 +25,7 @@ npm run typecheck
 npm test                     # server and client
 npm run build
 npm run format               # Prettier on everything
+npm run seed:admin -w @casebridge/server -- --name "Full Name" --email you@example.com
 ```
 
 One workspace or one test file:
@@ -42,7 +43,7 @@ cd ai-service && uv run pytest
 cd ai-service && uv run ruff check . && uv run ruff format --check . && uv run pyright
 ```
 
-First run: copy `.env.example` to `.env` in `server/`, `client/` and `ai-service/`.
+First run: copy `.env.example` to `.env` in `server/`, `client/` and `ai-service/`, set `JWT_ACCESS_SECRET` in `server/.env`, then create the first Admin with `seed:admin` and open the invite link from Mailpit. The first server test run downloads a MongoDB binary (about 780 MB) into `node_modules/.cache`.
 
 ## Layout
 
@@ -68,7 +69,10 @@ First run: copy `.env.example` to `.env` in `server/`, `client/` and `ai-service
 - `shared/` compiles to `dist/`. After editing it, run `npm run build:shared` before using a single workspace's scripts.
 - Relative imports in `server/` and `shared/` end in `.js` (Node ESM).
 - Express 5 makes `req.query` read-only. Read parsed input from `res.locals.validated`.
-- Mongoose `sanitizeFilter` is on, so wrap your own query operators in `mongoose.trusted()`.
+- Mongoose `sanitizeFilter` is on, so wrap each of your own operator objects in `mongoose.trusted()`, including those inside `$or`: wrapping the array is not enough and silently matches nothing.
+- Who may call a route is declared in the route table (`server/src/http/routes.ts`) and `PERMISSIONS` in shared; a test calls every route as every role.
+- Requests that change data must carry a trusted `Origin` header. Tests use `browser(app)` from `server/src/test/helpers.ts`.
+- Server tests run in Vitest's `threads` pool; the default process pool crashes at random on Windows.
 - Locally the API port is `API_PORT`; hosts set `PORT`.
 - TypeScript stays on 6.0 until typescript-eslint supports 7.
 - The AI service tests use `httpx2`, not `httpx`.

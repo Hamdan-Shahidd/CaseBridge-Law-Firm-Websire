@@ -1,6 +1,57 @@
 {
   "appName": "CaseBridge",
   "disclaimer": "Information on this site is not legal advice.",
+  "common": {
+    "tryAgain": "Try again",
+    "cancel": "Cancel",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "optional": "{{label}} (optional)"
+  },
+  "nav": {
+    "main": "Main",
+    "account": "Account",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "signedInAs": "{{name}} · {{role}}"
+  },
+  "roles": {
+    "client": "Client",
+    "lawyer": "Lawyer",
+    "staff": "Staff",
+    "admin": "Admin"
+  },
+  "languages": {
+    "en": "English",
+    "ur": "Urdu"
+  },
+  "validation": {
+    "required": "Fill in this field.",
+    "email": "Enter an email address like name@example.com.",
+    "tooLong": "This is too long.",
+    "phone": "Enter a phone number using digits, spaces and +, for example +92 300 1234567.",
+    "passwordTooShort": "Use at least 10 characters.",
+    "passwordTooLong": "This password is too long. Use fewer characters (Urdu letters count as two or three).",
+    "passwordMatchesEmail": "Choose a password that is not your email address.",
+    "passwordsDontMatch": "The two passwords don't match.",
+    "invalidLink": "This link is invalid.",
+    "nothingToUpdate": "Change at least one field."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "INVALID_CREDENTIALS": "The email or password is incorrect. After 5 wrong attempts an account is locked for 15 minutes.",
+    "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
+    "INVALID_LINK": "This link is invalid or has expired.",
+    "EMAIL_TAKEN": "An account with this email already exists.",
+    "LAST_ADMIN": "The firm must keep at least one active Admin.",
+    "CANNOT_DEACTIVATE_SELF": "You cannot deactivate your own account.",
+    "ALREADY_ACTIVE": "This user has already set a password.",
+    "USER_DEACTIVATED": "Reactivate this user before sending an invite."
+  },
   "home": {
     "title": "CaseBridge",
     "intro": "Law firm website and client portal."
@@ -12,8 +63,115 @@
     "down": "The API cannot be reached.",
     "retry": "Try again"
   },
+  "auth": {
+    "checkingSession": "Checking your sign-in…",
+    "sessionCheckFailed": "We couldn't check whether you are signed in.",
+    "email": "Email",
+    "password": "Password",
+    "login": {
+      "title": "Sign in",
+      "description": "For clients and members of the firm.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot your password?"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "description": "Enter your email and we will send you a link to choose a new password.",
+      "submit": "Send link",
+      "submitting": "Sending…",
+      "sent": "If there is an account for {{email}}, a link is on its way. It works for 30 minutes.",
+      "back": "Back to sign in"
+    },
+    "setPassword": {
+      "newPassword": "New password",
+      "confirm": "Type the password again",
+      "hint": "At least 10 characters. A few unrelated words make a strong password.",
+      "submitting": "Saving…",
+      "noToken": "This link is incomplete or has already been used.",
+      "requestNew": "Ask for a new link"
+    },
+    "invite": {
+      "title": "Set up your account",
+      "description": "Choose a password to finish setting up your CaseBridge account.",
+      "submit": "Save password and sign in",
+      "expired": "If your invite has expired, ask the firm to send a new one."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "After saving, you will be signed out on other devices.",
+      "submit": "Save password and sign in"
+    }
+  },
+  "forbidden": {
+    "title": "You don't have access to this page",
+    "body": "Your account can't open this page. If you think it should, contact the firm.",
+    "home": "Go to your dashboard"
+  },
   "notFound": {
     "title": "Page not found",
     "back": "Back to home"
+  },
+  "portal": {
+    "title": "Your portal",
+    "welcome": "Welcome, {{name}}.",
+    "consultationsTitle": "Consultation history",
+    "consultationsEmpty": "Your consultations will appear here once you have booked one."
+  },
+  "dashboard": {
+    "welcome": "Welcome, {{name}}.",
+    "lawyer": {
+      "title": "Lawyer dashboard",
+      "plan": "Today's hearings, upcoming consultations, overdue tasks, documents waiting for review and new enquiries for your cases will appear here."
+    },
+    "staff": {
+      "title": "Staff dashboard",
+      "plan": "Today's hearings, upcoming consultations, overdue tasks, documents waiting for review and new enquiries will appear here."
+    },
+    "admin": {
+      "title": "Admin dashboard",
+      "plan": "Counts of open cases, consultations this month and new enquiries will appear here.",
+      "manageUsers": "Manage users"
+    }
+  },
+  "users": {
+    "title": "Users",
+    "description": "Invite members of the firm and clients. Nobody is ever deleted: deactivate accounts instead.",
+    "invite": "Invite a user",
+    "loading": "Loading users…",
+    "loadFailed": "The list of users could not be loaded.",
+    "empty": "No users yet. Invite the first member of the firm.",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "invited": "Invited",
+      "active": "Active",
+      "deactivated": "Deactivated"
+    },
+    "resendInvite": "Resend invite",
+    "inviteResent": "A new invite was sent to {{email}}.",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivated": "{{name}} was deactivated.",
+    "reactivated": "{{name}} was reactivated.",
+    "confirmDeactivateTitle": "Deactivate {{name}}?",
+    "confirmDeactivateBody": "They will be signed out at once and cannot sign in until an Admin reactivates them. Nothing is deleted.",
+    "form": {
+      "title": "Invite a user",
+      "description": "They will get an email with a link to choose a password. The link works for 7 days.",
+      "name": "Full name",
+      "email": "Email",
+      "role": "Role",
+      "phone": "Phone",
+      "language": "Language for emails",
+      "submit": "Send invite",
+      "submitting": "Sending…"
+    },
+    "invited": "An invite was sent to {{email}}."
   }
 }

@@ -54,7 +54,7 @@ Use the shadcn component for the job instead of building your own:
 | Error or notice in the page             | `alert`                                              |
 | Brief "saved" message                   | `sonner`                                             |
 
-Only `button` and `card` are installed so far. Check `client/src/components/ui/`, then preview and add what is missing from `client/`:
+Installed so far: alert, alert-dialog, badge, button, card, dialog, field, input, label, native-select, separator, spinner, table. Check `client/src/components/ui/`, then preview and add what is missing from `client/`:
 
 ```bash
 npx shadcn add <name> --dry-run
@@ -63,21 +63,30 @@ npx shadcn add <name>
 
 The dry run lists new packages and files it would overwrite. Keep an existing component unless you mean to replace it. `components.json` has `rtl: true`, so added components use direction-safe classes. Compose and restyle through props and `className`; avoid editing generated files without a reason.
 
-Feature code goes in `client/src/features/<module>/{api,components,pages}`. Routes are in `app/routes.ts`.
+Feature code goes in `client/src/features/<module>/{api,components,pages}`. Routes are in `app/routes.ts`; load each area's pages with the route `lazy` property so the first page stays small.
+
+## Signed-in user and guards
+
+- `useAuth()` (`features/auth/auth-context.ts`) gives `{ status: 'loading' | 'error' | 'anonymous' | 'authenticated', user }`.
+- Protect an area with a guard route: `ClientArea`, `TeamArea` or `AdminArea` (`features/auth/components/RequireRole.tsx`), or `<RequireRole roles={...} />`. Visitors go to `/login?next=…`; other roles see the 403 page. This only shapes the UI: the API checks again.
+- `homePathFor(role)` gives each role's landing page: `/portal` for clients, `/app` for the firm.
+- Sign out with `useSignOut()`: it ends the server session, then does a full page load of `/login`. Don't replace it with in-app navigation (see the M1 notes in `docs/PLAN.md`).
+- Files that export hooks or helpers must not also export components (hot reload breaks); put them in a `.ts` file.
 
 ## Data
 
 - Fetch with TanStack Query through a hook in the feature's `api/` folder, as in `features/health/api/useHealth.ts`.
-- Call the API with the helpers in `lib/api.ts` and a schema from `@casebridge/shared`. Add `apiPost` and friends there when first needed.
+- Call the API with `apiGet`, `apiPost` and `apiPatch` from `lib/api.ts` and a schema from `@casebridge/shared`. An expired session is renewed and the request retried automatically.
 - After a change, invalidate the affected queries.
 
 ## Forms
 
 - React Hook Form with `zodResolver` and the shared schema, so the browser and API agree.
 - Every input has a visible label. A placeholder is not a label.
-- Show each error beside its field, link it with `aria-describedby`, and set `aria-invalid`.
+- Use `FormField` (`components/form/FormField.tsx`) for text inputs: it links the label, description and error and sets `aria-invalid`. Schema messages are translation keys; `useErrorText()` turns them into text.
 - Disable the submit button while sending, and keep what the user typed if it fails.
-- Show the API's error message from `ApiError`.
+- Show API errors with `ApiErrorAlert`, or beside the field with `applyApiFieldErrors()` (`components/form/errors.ts`). Add new API error codes to `errors.ts` and `en.json`.
+- In `<form onSubmit>`, wrap the handler as `(event) => void onSubmit(event)`.
 - Name fields take `dir="auto"` so Urdu and Roman names both display correctly.
 
 ## Every data view has four states

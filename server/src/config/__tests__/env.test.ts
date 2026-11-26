@@ -4,6 +4,7 @@ import { loadEnv } from '../env.js';
 const valid = {
   MONGODB_URI: 'mongodb://localhost:27017/casebridge',
   CORS_ORIGINS: 'http://localhost:5173, https://www.example.com',
+  JWT_ACCESS_SECRET: 'test-only-secret-that-is-long-enough-for-hs256',
 };
 
 describe('loadEnv', () => {

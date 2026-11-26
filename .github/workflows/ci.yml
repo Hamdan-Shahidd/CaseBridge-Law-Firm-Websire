@@ -23,6 +23,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # The server tests download a MongoDB binary on first use; keep it between runs.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/mongodb-memory-server
+          key: mongodb-binary-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: mongodb-binary-${{ runner.os }}-
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
