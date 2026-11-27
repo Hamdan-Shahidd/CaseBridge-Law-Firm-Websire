@@ -4,6 +4,21 @@ import { HomePage } from '@/features/health/pages/HomePage';
 import { NotFoundPage } from './NotFoundPage';
 import { RootLayout } from './RootLayout';
 
+/** The design reference at /styleguide: development builds, or VITE_SHOW_STYLEGUIDE=true. */
+const showStyleguide = import.meta.env.DEV || import.meta.env.VITE_SHOW_STYLEGUIDE === 'true';
+
+const styleguideRoutes: RouteObject[] = showStyleguide
+  ? [
+      {
+        path: 'styleguide',
+        lazy: () =>
+          import('@/features/styleguide/pages/StyleguidePage').then((m) => ({
+            Component: m.StyleguidePage,
+          })),
+      },
+    ]
+  : [];
+
 // Each area loads its code only when first opened, which keeps the first page small.
 export const routes: RouteObject[] = [
   {
@@ -81,6 +96,7 @@ export const routes: RouteObject[] = [
           },
         ],
       },
+      ...styleguideRoutes,
       { path: '*', Component: NotFoundPage },
     ],
   },

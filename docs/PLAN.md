@@ -115,6 +115,15 @@ The approved design is in `docs/M1-PLAN.md`. Changes made while building it:
 - **Server tests** run in Vitest's `threads` pool: the default process pool crashed at random on Windows (0xC0000409).
 - **Test database:** `mongodb-memory-server` downloads a MongoDB binary (about 780 MB) into `node_modules/.cache` the first time the server tests run.
 
+### Slice 5 notes (design system, built)
+
+- **Look:** Indus indigo (from ajrak and Multani pottery) on a cool marble white, ink text, quiet status colours. The one flourish is a stamp-paper guilloche band under the site header. Tokens are in `client/src/index.css`; rules in the `casebridge-ui` skill.
+- **Type:** Atkinson Hyperlegible Next (clear I/l/1 and O/0 for case and CNIC numbers) replaces Geist. Urdu uses Gulzar (Nastaliq); only its Arabic-script subset loads, and only when Urdu text appears.
+- **Contrast:** `client/src/styles/__tests__/contrast.test.ts` checks every token pairing in both themes against WCAG 2.2 AA and fails the build otherwise. It caught shadcn's inactive tab text, now fixed.
+- **Right to left:** Radix components need `Direction.Provider` (added in `Providers.tsx`, following `<html dir>`); without it radios and menus misplace their parts in Urdu.
+- **/styleguide:** development builds only (or `VITE_SHOW_STYLEGUIDE=true`), so its sample text is English, outside i18next.
+- **Components added:** textarea, select, checkbox, radio-group, calendar, tabs, sheet, dropdown-menu, skeleton, empty, sonner (without next-themes). Generated files changed for the design system are marked `CaseBridge:`.
+
 ## 3. Free-tier hosting
 
 Free-tier limits change. Check each provider's current terms before deploying.

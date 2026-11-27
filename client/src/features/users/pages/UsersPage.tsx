@@ -39,7 +39,7 @@ type Notice = { kind: 'success' | 'error'; text: string } | null;
 
 function StatusBadge({ status }: { status: User['status'] }) {
   const { t } = useTranslation();
-  const variant = status === 'active' ? 'default' : status === 'invited' ? 'secondary' : 'outline';
+  const variant = status === 'active' ? 'success' : status === 'invited' ? 'info' : 'outline';
   return <Badge variant={variant}>{t(`users.status.${status}`)}</Badge>;
 }
 
@@ -93,7 +93,7 @@ function UserActions({ user, onNotice }: { user: User; onNotice: (notice: Notice
       {!isSelf && (
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button size="sm" variant="destructive" disabled={deactivate.isPending}>
+            <Button size="sm" variant="destructive-soft" disabled={deactivate.isPending}>
               {t('users.deactivate')}
             </Button>
           </AlertDialogTrigger>
@@ -152,7 +152,7 @@ export function UsersPage() {
 
       {notice && (
         <Alert
-          variant={notice.kind === 'error' ? 'destructive' : 'default'}
+          variant={notice.kind === 'error' ? 'destructive' : 'success'}
           role={notice.kind === 'error' ? 'alert' : 'status'}
         >
           <AlertDescription>{notice.text}</AlertDescription>

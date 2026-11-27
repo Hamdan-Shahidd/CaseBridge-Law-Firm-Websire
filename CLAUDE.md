@@ -70,6 +70,7 @@ First run: copy `.env.example` to `.env` in `server/`, `client/` and `ai-service
 - Relative imports in `server/` and `shared/` end in `.js` (Node ESM).
 - Express 5 makes `req.query` read-only. Read parsed input from `res.locals.validated`.
 - Mongoose `sanitizeFilter` is on, so wrap each of your own operator objects in `mongoose.trusted()`, including those inside `$or`: wrapping the array is not enough and silently matches nothing.
+- The design system (tokens, components, every state, light/dark/right-to-left) is at `/styleguide` in development. Text contrast is enforced by a test, so token changes must keep WCAG AA.
 - Who may call a route is declared in the route table (`server/src/http/routes.ts`) and `PERMISSIONS` in shared; a test calls every route as every role.
 - Requests that change data must carry a trusted `Origin` header. Tests use `browser(app)` from `server/src/test/helpers.ts`.
 - Server tests run in Vitest's `threads` pool; the default process pool crashes at random on Windows.

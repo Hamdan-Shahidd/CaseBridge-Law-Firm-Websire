@@ -1,8 +1,12 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import '@/i18n';
 import { server } from './server';
+
+// Pages load lazily, and the first load in a test file can take a few seconds when the machine is
+// busy. The default 1-second wait made those first tests fail at random.
+configure({ asyncUtilTimeout: 5000 });
 
 // Fail on any request a test did not mock.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
