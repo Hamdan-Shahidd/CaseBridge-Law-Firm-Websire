@@ -27,6 +27,8 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
   LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+  /** Contact-form submissions allowed per IP each hour. */
+  ENQUIRY_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(5),
 
   /** Base URL of the web app, used in email links. */
   APP_URL: originSchema.default('http://localhost:5173'),

@@ -18,10 +18,24 @@ export function AppLayout() {
         <NavLink to="/app" end className={linkClass}>
           {t('nav.dashboard')}
         </NavLink>
+        <NavLink to="/app/enquiries" className={linkClass}>
+          {t('nav.enquiries')}
+        </NavLink>
+        <NavLink to="/app/articles" className={linkClass}>
+          {t('nav.articles')}
+        </NavLink>
         {isAdmin && (
-          <NavLink to="/app/admin/users" className={linkClass}>
-            {t('nav.users')}
-          </NavLink>
+          <>
+            <NavLink to="/app/admin/practice-areas" className={linkClass}>
+              {t('nav.practiceAreas')}
+            </NavLink>
+            <NavLink to="/app/admin/lawyers" className={linkClass}>
+              {t('nav.lawyerProfiles')}
+            </NavLink>
+            <NavLink to="/app/admin/users" className={linkClass}>
+              {t('nav.users')}
+            </NavLink>
+          </>
         )}
       </nav>
       <Outlet />

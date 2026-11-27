@@ -10,6 +10,9 @@ const KNOWN_CODES = [
   'CANNOT_DEACTIVATE_SELF',
   'ALREADY_ACTIVE',
   'USER_DEACTIVATED',
+  'SLUG_TAKEN',
+  'PROFILE_EXISTS',
+  'NOT_A_LAWYER',
 ] as const;
 
 type KnownCode = (typeof KNOWN_CODES)[number];

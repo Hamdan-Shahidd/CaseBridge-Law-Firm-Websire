@@ -130,23 +130,30 @@ Changed:
 | Server tests crash at random before any test runs (Windows error `0xC0000409`) | Vitest's worker startup on this Windows machine (Node 24); not this phase's code. The in-memory MongoDB started cleanly 6 times out of 6 on its own | **Not fixed.** About 1 run in 5 crashes with default workers; re-running passes. A test with `--maxWorkers=2` passed 3 of 3 before it was stopped, so it is unproven. CI runs on Linux. |
 | A misleading phone placeholder in the styleguide | It looked like a typed value | Removed |
 
+## P2.2: public site and admin content (branch `s6-public-site`)
+
+This replaces the "Left" section above for slices 6–8.
+
+### Built
+
+- **Server:** modules `practice-areas`, `lawyers`, `articles`, `enquiries`; `npm run seed:content`.
+- **Public pages:** Home, About, Practice areas and one page each, Lawyers (filters by area and city) and profiles, Legal updates and articles, Contact, Disclaimer, Privacy.
+- **Team pages:** `/app/enquiries`, `/app/articles`, `/app/admin/practice-areas`, `/app/admin/lawyers`.
+- **Decisions:** "Slices 6–8 notes" in `docs/PLAN.md`.
+
+### Checked
+
+- 14 public addresses in headless Chrome at 390 px and 1280 px from seed data: no horizontal scrolling, console errors, unnamed controls or low-contrast text, and no skipped heading levels.
+- Fixed from those screenshots: the phone header wrapped onto two rows; "Sign in" came before the site links; list pages skipped from `h1` to `h3`; some links were under 24 px tall.
+
+### Not checked
+
+- **Lighthouse** (accessibility 90+, mobile performance 80+): not installed, so not run. M2 is not "done" until it passes.
+- **The team pages in a real browser:** covered by component and API tests only.
+- The `webapp-testing` skill named in the prompt was not available; screenshots used a one-off script outside the repository.
+
 ## Exact next step
 
-1. Start a new branch from this commit:
-
-   ```bash
-   git switch -c s6-public-site
-   ```
-
-2. Run spec prompt **P2.2**, limited to **slice 6 only** (public pages from seed data; no admin CRUD, no contact form yet).
-   - **Read first:** `docs/SPEC.md` M2 and section 5 (`practiceAreas`, `lawyerProfiles`, `articles`), and the `casebridge-api`, `casebridge-ui` and `legal-content-rules` skills.
-   - **Server:**
-     - Mongoose models for the three collections.
-     - Public read routes, `{ public: true }` in the route table: `GET /api/v1/public/practice-areas`, `/public/lawyers?area=&city=`, `/public/lawyers/:slug` and `/public/articles`. Only published records.
-     - A seed script: 3 practice areas, 4 made-up lawyers, 3 articles.
-     - Add the new public routes to the expected list in `server/src/http/__tests__/route-access.test.ts`.
-   - **Client:** the Home, About, Practice areas (one page each), Lawyers (with filters), lawyer profile, Legal updates, Contact (static for now), Disclaimer and Privacy pages.
-     - Use the `type-*` classes, `max-w-prose` and the `/styleguide` patterns.
-     - SEO meta tags and `LegalService` JSON-LD.
-     - Every word follows `legal-content-rules`.
-   - **Done when:** the pages render from seed data at 390 px and 1280 px, with no horizontal scrolling and no failing contrast, and `verify` passes.
+1. Run Lighthouse against a production build (`npm run build`, then `npm run preview -w @casebridge/client` with the API running).
+2. Sign in as an Admin and try adding a practice area and an article.
+3. Commit, then start slice 9 (availability and the slot picker).

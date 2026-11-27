@@ -27,11 +27,19 @@ function call(agent: TestAgent, route: RouteDefinition) {
 const protectedRoutes = routes.filter((route) => 'permission' in route.access);
 
 describe('route table', () => {
-  it('only the sign-in and one-time-link routes are public', () => {
+  it('only sign-in, one-time-link and public-website routes are public', () => {
     const publicRoutes = routes.filter((route) => 'public' in route.access).map(label);
 
     expect(publicRoutes.sort()).toEqual(
       [
+        'GET /api/v1/public/articles',
+        'GET /api/v1/public/articles/:slug',
+        'GET /api/v1/public/lawyer-cities',
+        'GET /api/v1/public/lawyers',
+        'GET /api/v1/public/lawyers/:slug',
+        'GET /api/v1/public/practice-areas',
+        'GET /api/v1/public/practice-areas/:slug',
+        'POST /api/v1/public/enquiries',
         'POST /api/v1/auth/accept-invite',
         'POST /api/v1/auth/forgot-password',
         'POST /api/v1/auth/login',

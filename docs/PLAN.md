@@ -124,6 +124,17 @@ The approved design is in `docs/M1-PLAN.md`. Changes made while building it:
 - **/styleguide:** development builds only (or `VITE_SHOW_STYLEGUIDE=true`), so its sample text is English, outside i18next.
 - **Components added:** textarea, select, checkbox, radio-group, calendar, tabs, sheet, dropdown-menu, skeleton, empty, sonner (without next-themes). Generated files changed for the design system are marked `CaseBridge:`.
 
+### Slices 6–8 notes (public site, content admin, enquiries, built)
+
+- **Public API** is under `/api/v1/public/`; content management under `/api/v1/admin/`; the inbox under `/api/v1/enquiries`.
+- **Collections:** `practiceAreas`, `lawyerProfiles`, `articles`, `enquiries`. A lawyer profile belongs to a user with the Lawyer role; it is hidden when unpublished or when that account is deactivated. The directory is sorted by name, never ranked.
+- **Articles** are plain text (an empty line starts a paragraph, `## ` a heading), not rich text. Lawyers and Staff write drafts; only an Admin publishes or changes a published one.
+- **Enquiries:** the public form is limited to `ENQUIRY_RATE_LIMIT_MAX` (5) per hour per address. Lawyers, Staff and Admins read the inbox; Staff and Admins change the status. No email is sent for a new enquiry yet.
+- **Firm details** are made-up demonstration values in `client/src/config/firm.ts` until Admin settings (slice 23).
+- **SEO** is set in the browser (`lib/seo.ts`): title, description, canonical, Open Graph and `LegalService` JSON-LD. Search engines that run JavaScript see it; link previews that do not will show only `index.html`. Pre-rendering is undecided. Set `VITE_SITE_URL` in production.
+- **Booking buttons** open the contact form until online booking (slice 10).
+- **Before launch:** a lawyer reviews the public copy. The privacy page states no retention period and cites no law.
+
 ## 3. Free-tier hosting
 
 Free-tier limits change. Check each provider's current terms before deploying.

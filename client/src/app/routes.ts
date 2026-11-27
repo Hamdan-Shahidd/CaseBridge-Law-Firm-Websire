@@ -1,6 +1,6 @@
 import type { RouteObject } from 'react-router';
 import { AdminArea, ClientArea, TeamArea } from '@/features/auth/components/RequireRole';
-import { HomePage } from '@/features/health/pages/HomePage';
+import { HomePage } from '@/features/public/pages/HomePage';
 import { NotFoundPage } from './NotFoundPage';
 import { RootLayout } from './RootLayout';
 
@@ -19,13 +19,62 @@ const styleguideRoutes: RouteObject[] = showStyleguide
     ]
   : [];
 
+const staticPages = () => import('@/features/public/pages/StaticPage');
+
+/** The public website. The home page is in the first download; the rest load when opened. */
+const publicRoutes: RouteObject[] = [
+  { index: true, Component: HomePage },
+  { path: 'about', lazy: () => staticPages().then((m) => ({ Component: m.AboutPage })) },
+  { path: 'disclaimer', lazy: () => staticPages().then((m) => ({ Component: m.DisclaimerPage })) },
+  { path: 'privacy', lazy: () => staticPages().then((m) => ({ Component: m.PrivacyPage })) },
+  {
+    path: 'practice-areas',
+    lazy: () =>
+      import('@/features/public/pages/PracticeAreasPage').then((m) => ({
+        Component: m.PracticeAreasPage,
+      })),
+  },
+  {
+    path: 'practice-areas/:slug',
+    lazy: () =>
+      import('@/features/public/pages/PracticeAreaPage').then((m) => ({
+        Component: m.PracticeAreaPage,
+      })),
+  },
+  {
+    path: 'lawyers',
+    lazy: () =>
+      import('@/features/public/pages/LawyersPage').then((m) => ({ Component: m.LawyersPage })),
+  },
+  {
+    path: 'lawyers/:slug',
+    lazy: () =>
+      import('@/features/public/pages/LawyerPage').then((m) => ({ Component: m.LawyerPage })),
+  },
+  {
+    path: 'legal-updates',
+    lazy: () =>
+      import('@/features/public/pages/ArticlesPage').then((m) => ({ Component: m.ArticlesPage })),
+  },
+  {
+    path: 'legal-updates/:slug',
+    lazy: () =>
+      import('@/features/public/pages/ArticlePage').then((m) => ({ Component: m.ArticlePage })),
+  },
+  {
+    path: 'contact',
+    lazy: () =>
+      import('@/features/public/pages/ContactPage').then((m) => ({ Component: m.ContactPage })),
+  },
+];
+
 // Each area loads its code only when first opened, which keeps the first page small.
 export const routes: RouteObject[] = [
   {
     path: '/',
     Component: RootLayout,
     children: [
-      { index: true, Component: HomePage },
+      ...publicRoutes,
       {
         path: 'login',
         lazy: () =>
@@ -78,6 +127,60 @@ export const routes: RouteObject[] = [
                   import('@/features/dashboard/pages/AppHomePage').then((m) => ({
                     Component: m.AppHomePage,
                   })),
+              },
+              {
+                path: 'enquiries',
+                lazy: () =>
+                  import('@/features/enquiries/pages/EnquiriesPage').then((m) => ({
+                    Component: m.EnquiriesPage,
+                  })),
+              },
+              {
+                path: 'articles',
+                lazy: () =>
+                  import('@/features/content/pages/ArticlesAdminPage').then((m) => ({
+                    Component: m.ArticlesAdminPage,
+                  })),
+              },
+              {
+                path: 'articles/new',
+                lazy: () =>
+                  import('@/features/content/pages/ArticleEditorPage').then((m) => ({
+                    Component: m.ArticleEditorPage,
+                  })),
+              },
+              {
+                path: 'articles/:id',
+                lazy: () =>
+                  import('@/features/content/pages/ArticleEditorPage').then((m) => ({
+                    Component: m.ArticleEditorPage,
+                  })),
+              },
+              {
+                path: 'admin/practice-areas',
+                Component: AdminArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/content/pages/PracticeAreasAdminPage').then((m) => ({
+                        Component: m.PracticeAreasAdminPage,
+                      })),
+                  },
+                ],
+              },
+              {
+                path: 'admin/lawyers',
+                Component: AdminArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/content/pages/LawyerProfilesPage').then((m) => ({
+                        Component: m.LawyerProfilesPage,
+                      })),
+                  },
+                ],
               },
               {
                 path: 'admin/users',

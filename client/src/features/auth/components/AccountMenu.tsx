@@ -13,7 +13,7 @@ export function AccountMenu() {
 
   if (auth.status !== 'authenticated') {
     return (
-      <Link to="/login" className="text-sm underline underline-offset-4">
+      <Link to="/login" className="py-2 text-sm underline underline-offset-4">
         {t('nav.signIn')}
       </Link>
     );
@@ -24,7 +24,7 @@ export function AccountMenu() {
       <span className="hidden text-muted-foreground sm:inline">
         {t('nav.signedInAs', { name: auth.user.name, role: t(`roles.${auth.user.role}`) })}
       </span>
-      <Link to={homePathFor(auth.user.role)} className="underline underline-offset-4">
+      <Link to={homePathFor(auth.user.role)} className="py-2 underline underline-offset-4">
         {t('nav.dashboard')}
       </Link>
       <Button

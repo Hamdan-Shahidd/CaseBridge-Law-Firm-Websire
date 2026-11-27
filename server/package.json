@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "seed:admin": "tsx --env-file-if-exists=.env src/scripts/seed-admin-cli.ts"
+    "seed:admin": "tsx --env-file-if-exists=.env src/scripts/seed-admin-cli.ts",
+    "seed:content": "tsx --env-file-if-exists=.env src/scripts/seed-content-cli.ts"
   },
   "dependencies": {
     "@casebridge/shared": "^0.1.0",

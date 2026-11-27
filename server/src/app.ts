@@ -11,9 +11,13 @@ import { createRequireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { requireTrustedOrigin } from './middleware/origin.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
+import { articleRoutes } from './modules/articles/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { enquiryRoutes } from './modules/enquiries/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
+import { lawyerRoutes } from './modules/lawyers/routes.js';
 import type { Notifier } from './modules/notify/notifier.js';
+import { practiceAreaRoutes } from './modules/practice-areas/routes.js';
 import { adminUserRoutes } from './modules/users/routes.js';
 
 export interface AppDependencies {
@@ -58,7 +62,14 @@ export function createApp({ env, logger, notifier, isDatabaseUp }: AppDependenci
 
   mountRoutes(
     app,
-    [...authRoutes({ env, notifier }), ...adminUserRoutes({ env, notifier })],
+    [
+      ...authRoutes({ env, notifier }),
+      ...adminUserRoutes({ env, notifier }),
+      ...practiceAreaRoutes(),
+      ...lawyerRoutes(),
+      ...articleRoutes(),
+      ...enquiryRoutes(env),
+    ],
     createRequireAuth(env),
   );
 

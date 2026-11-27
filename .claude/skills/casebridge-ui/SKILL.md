@@ -93,7 +93,7 @@ Feature code goes in `client/src/features/<module>/{api,components,pages}`. Rout
 
 ## Data
 
-- Fetch with TanStack Query through a hook in the feature's `api/` folder, as in `features/health/api/useHealth.ts`.
+- Fetch with TanStack Query through a hook in the feature's `api/` folder, as in `features/public/api/content.ts`.
 - Call the API with `apiGet`, `apiPost` and `apiPatch` from `lib/api.ts` and a schema from `@casebridge/shared`. An expired session is renewed and the request retried automatically.
 - After a change, invalidate the affected queries.
 
@@ -106,6 +106,14 @@ Feature code goes in `client/src/features/<module>/{api,components,pages}`. Rout
 - Show API errors with `ApiErrorAlert`, or beside the field with `applyApiFieldErrors()` (`components/form/errors.ts`). Add new API error codes to `errors.ts` and `en.json`.
 - In `<form onSubmit>`, wrap the handler as `(event) => void onSubmit(event)`.
 - Name fields take `dir="auto"` so Urdu and Roman names both display correctly.
+
+## Shared pieces for pages
+
+- `QueryState` (`components/data/`) draws the loading, error, empty and content states of a query; `Pagination` sits beside it.
+- `PageHeader` (`components/content/`) is the page's `h1` and summary; `Prose` renders staff-written plain text.
+- Every page calls `usePageMeta` (`lib/seo.ts`), with `noIndex` for signed-in and not-found pages.
+- `TextareaField` is the multi-line partner of `FormField`. Dates go through `lib/dates.ts`.
+- Firm facts come from `config/firm.ts`; never type them into a page.
 
 ## Every data view has four states
 

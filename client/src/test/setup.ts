@@ -8,6 +8,13 @@ import { server } from './server';
 // busy. The default 1-second wait made those first tests fail at random.
 configure({ asyncUtilTimeout: 5000 });
 
+// jsdom has no layout, so it lacks ResizeObserver, which Radix checkboxes use inside forms.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 // Fail on any request a test did not mock.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 

@@ -14,6 +14,10 @@ export const VALIDATION = {
   passwordMatchesEmail: 'validation.passwordMatchesEmail',
   invalidLink: 'validation.invalidLink',
   nothingToUpdate: 'validation.nothingToUpdate',
+  slug: 'validation.slug',
+  slugRequired: 'validation.slugRequired',
+  tooMany: 'validation.tooMany',
+  messageTooShort: 'validation.messageTooShort',
 } as const;
 
 /** A MongoDB ObjectId as a 24-character hex string. */

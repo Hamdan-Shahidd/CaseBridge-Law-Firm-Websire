@@ -34,13 +34,9 @@ export function meHandler(user: User | null) {
   );
 }
 
-const healthy = http.get('*/health', () =>
-  HttpResponse.json({ data: { status: 'ok', service: 'api', uptimeSeconds: 1, database: 'up' } }),
-);
-
 /** Renders the whole app at a path, signed in as `user` (or as a visitor). */
 export function renderApp(path = '/', options: { user?: User | null } = {}) {
-  server.use(meHandler(options.user ?? null), healthy);
+  server.use(meHandler(options.user ?? null));
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <Providers>

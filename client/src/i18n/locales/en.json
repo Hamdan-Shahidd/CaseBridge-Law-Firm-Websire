@@ -3,11 +3,15 @@
   "disclaimer": "Information on this site is not legal advice.",
   "common": {
     "tryAgain": "Try again",
+    "close": "Close",
     "cancel": "Cancel",
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {{page}} of {{pages}}",
-    "optional": "{{label}} (optional)"
+    "optional": "{{label}} (optional)",
+    "save": "Save",
+    "saving": "Saving…",
+    "edit": "Edit"
   },
   "nav": {
     "skipToContent": "Skip to content",
@@ -18,7 +22,18 @@
     "signingOut": "Signing out…",
     "dashboard": "Dashboard",
     "users": "Users",
-    "signedInAs": "{{name}} · {{role}}"
+    "signedInAs": "{{name}} · {{role}}",
+    "practiceAreas": "Practice areas",
+    "lawyers": "Lawyers",
+    "legalUpdates": "Legal updates",
+    "about": "About",
+    "contact": "Contact",
+    "menu": "Menu",
+    "menuDescription": "Pages of this website.",
+    "footer": "Footer",
+    "articles": "Articles",
+    "lawyerProfiles": "Lawyer profiles",
+    "enquiries": "Enquiries"
   },
   "roles": {
     "client": "Client",
@@ -40,7 +55,11 @@
     "passwordMatchesEmail": "Choose a password that is not your email address.",
     "passwordsDontMatch": "The two passwords don't match.",
     "invalidLink": "This link is invalid.",
-    "nothingToUpdate": "Change at least one field."
+    "nothingToUpdate": "Change at least one field.",
+    "slug": "Use small English letters, numbers and single hyphens, for example family-law.",
+    "slugRequired": "Type a web address in English letters. One cannot be made from this name.",
+    "tooMany": "There are too many entries.",
+    "messageTooShort": "Write at least 10 characters."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -51,18 +70,10 @@
     "LAST_ADMIN": "The firm must keep at least one active Admin.",
     "CANNOT_DEACTIVATE_SELF": "You cannot deactivate your own account.",
     "ALREADY_ACTIVE": "This user has already set a password.",
-    "USER_DEACTIVATED": "Reactivate this user before sending an invite."
-  },
-  "home": {
-    "title": "CaseBridge",
-    "intro": "Law firm website and client portal."
-  },
-  "health": {
-    "title": "System status",
-    "checking": "Checking the API…",
-    "up": "The API and database are running.",
-    "down": "The API cannot be reached.",
-    "retry": "Try again"
+    "USER_DEACTIVATED": "Reactivate this user before sending an invite.",
+    "SLUG_TAKEN": "That web address is already used. Choose another.",
+    "PROFILE_EXISTS": "This lawyer already has a profile.",
+    "NOT_A_LAWYER": "Profiles can be made only for accounts with the Lawyer role."
   },
   "auth": {
     "checkingSession": "Checking your sign-in…",
@@ -174,5 +185,243 @@
       "submitting": "Sending…"
     },
     "invited": "An invite was sent to {{email}}."
+  },
+  "enquiryTypes": {
+    "family": "Family",
+    "property": "Property",
+    "corporate": "Corporate",
+    "criminal": "Criminal",
+    "other": "Other"
+  },
+  "public": {
+    "bookConsultation": "Book a consultation",
+    "contactOffice": "Contact the office",
+    "lawyersTitle": "Lawyers",
+    "home": {
+      "title": "Law office in {{city}}",
+      "lead": "{{firm}} sets out its practice areas, lawyers and general legal information here. You can send the office an enquiry online.",
+      "metaDescription": "{{firm}}, {{city}}: practice areas, lawyers, general legal updates and a contact form.",
+      "browseLawyers": "Find a lawyer",
+      "allAreas": "All practice areas",
+      "allLawyers": "All lawyers",
+      "allUpdates": "All legal updates"
+    },
+    "areas": {
+      "title": "Practice areas",
+      "lead": "The kinds of legal matters the office handles.",
+      "metaDescription": "Practice areas handled by {{firm}} in {{city}}.",
+      "loading": "Loading practice areas…",
+      "loadFailed": "The practice areas could not be loaded.",
+      "emptyTitle": "No practice areas yet",
+      "empty": "Practice areas will appear here once the office publishes them.",
+      "lawyersTitle": "Lawyers in this area",
+      "noLawyers": "No lawyer profiles are listed for this area yet."
+    },
+    "updates": {
+      "title": "Legal updates",
+      "lead": "Articles from the firm about the law in general terms.",
+      "metaDescription": "General legal information published by {{firm}}.",
+      "loading": "Loading articles…",
+      "loadFailed": "The articles could not be loaded.",
+      "emptyTitle": "No articles yet",
+      "empty": "Articles will appear here once the office publishes them.",
+      "notAdvice": "This article gives general information. It is not legal advice and does not apply the law to your situation. Speak to a lawyer about your own case.",
+      "back": "Back to legal updates"
+    },
+    "about": {
+      "title": "About",
+      "metaDescription": "About {{firm}}, a law office in {{city}}.",
+      "lead": "{{firm}} is a law office in {{city}}.",
+      "firm": {
+        "title": "The firm",
+        "body": "This is a demonstration website. {{firm}}, its lawyers and the details shown are made-up sample entries, to be replaced with a real firm’s own information."
+      },
+      "site": {
+        "title": "What this website offers",
+        "body": "Information about practice areas and lawyers, general legal articles and a form for sending the office an enquiry. Clients of the firm can also sign in to their own account."
+      },
+      "people": {
+        "title": "Lawyer profiles",
+        "body": "A profile shows the practice areas, city, courts, education and languages that the office has recorded for that lawyer."
+      }
+    },
+    "disclaimer": {
+      "title": "Disclaimer",
+      "metaDescription": "Disclaimer for the {{firm}} website.",
+      "lead": "Please read this before relying on anything on this website.",
+      "advice": {
+        "title": "Not legal advice",
+        "body": "Information on this website is general. It is not legal advice, and the law may have changed since a page was written. Speak to a lawyer about your own situation before acting."
+      },
+      "relationship": {
+        "title": "No lawyer and client relationship",
+        "body": "Reading this website or sending an enquiry does not make you a client of the firm. That happens only when the firm agrees to act for you. Please do not send confidential documents through the contact form."
+      },
+      "solicitation": {
+        "title": "No solicitation",
+        "body": "This website states facts about the firm for people who look for them. It is not an advertisement or a request for work."
+      },
+      "accuracy": {
+        "title": "Accuracy",
+        "body": "The firm does not promise that every detail on this website is complete or current. To report a mistake, write to {{email}}."
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "metaDescription": "What the {{firm}} website collects and how it is used.",
+      "lead": "What this website collects and what it is used for.",
+      "collect": {
+        "title": "What is collected",
+        "body": "When you send the contact form: your name, email address, phone number if you give one, the type of enquiry and your message. The website also records the network (IP) address a request came from, to limit misuse and to keep a security log. If you have an account, the firm holds the details needed to run it."
+      },
+      "use": {
+        "title": "How it is used",
+        "body": "Enquiry details are used to read and answer your enquiry. Members of the firm who handle enquiries can see them."
+      },
+      "share": {
+        "title": "Who else handles it",
+        "body": "The website does not sell your details or use them for advertising. Services used to host the website and send its email may process them on the firm’s behalf."
+      },
+      "cookies": {
+        "title": "Cookies and tracking",
+        "body": "The public pages set no cookies for visitors who have not signed in, and there is no analytics or advertising tracking. Signing in sets the cookies needed to keep you signed in. Fonts are served by this website itself."
+      },
+      "choices": {
+        "title": "Questions and corrections",
+        "body": "To ask what the firm holds about you, or to have it corrected, write to {{email}}."
+      }
+    },
+    "contact": {
+      "title": "Contact",
+      "lead": "Send an enquiry to the office.",
+      "metaDescription": "Send an enquiry to {{firm}} in {{city}}.",
+      "officeLine": "Office in {{city}}. Email:",
+      "type": "Type of enquiry",
+      "choose": "Choose one",
+      "name": "Your name",
+      "email": "Email",
+      "phone": "Phone",
+      "message": "Your enquiry",
+      "messageHint": "A short description is enough. Do not include confidential documents or identity numbers.",
+      "consent": "The firm uses these details to answer you. Sending this form does not make you a client. Read more:",
+      "send": "Send enquiry",
+      "sending": "Sending…",
+      "sentTitle": "Your enquiry was sent",
+      "sentBody": "It is now with the office. Sending it does not make you a client of the firm.",
+      "another": "Send another enquiry",
+      "bookingNote": "Online booking is not available yet. Send this form to ask the office for a consultation.",
+      "bookingMessage": "I would like to ask about a consultation with {{name}}.",
+      "preparing": "Preparing the form…"
+    }
+  },
+  "lawyers": {
+    "lead": "Search by practice area and city. Lawyers are listed in name order.",
+    "metaDescription": "Lawyers at {{firm}}, {{city}}, by practice area and city.",
+    "filterLabel": "Filter lawyers",
+    "areaFilter": "Practice area",
+    "anyArea": "All practice areas",
+    "cityFilter": "City",
+    "anyCity": "All cities",
+    "clear": "Clear filters",
+    "count_one": "{{count}} lawyer",
+    "count_other": "{{count}} lawyers",
+    "loading": "Loading lawyers…",
+    "loadFailed": "The list of lawyers could not be loaded.",
+    "emptyTitle": "No lawyers to show",
+    "empty": "Lawyer profiles will appear here once the office publishes them.",
+    "noMatch": "No lawyer matches these filters. Try another practice area or city.",
+    "speaks": "Languages: {{languages}}",
+    "areas": "Practice areas",
+    "courts": "Courts",
+    "education": "Education",
+    "languages": "Languages",
+    "photoAlt": "Photograph of {{name}}",
+    "profileDescription": "{{name}}, lawyer in {{city}}. Practice areas: {{areas}}.",
+    "profileDescriptionNoAreas": "{{name}}, lawyer in {{city}}."
+  },
+  "content": {
+    "slug": "Web address",
+    "slugHint": "The last part of the page’s address, in small English letters, for example family-law. Leave empty to make it from the name.",
+    "textHint": "Leave an empty line between paragraphs. Start a line with ## to make a heading.",
+    "publicWarning": "This text appears on the public website. State facts only: no praise, rankings, results or promises.",
+    "saved": "{{name}} was saved.",
+    "deactivated": "{{name}} was deactivated.",
+    "reactivated": "{{name}} was reactivated.",
+    "published": "{{name}} is now on the public website.",
+    "unpublished": "{{name}} was removed from the public website.",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "areas": {
+      "title": "Practice areas",
+      "lead": "The areas listed on the public website.",
+      "add": "Add a practice area",
+      "editTitle": "Edit practice area",
+      "empty": "Add the first practice area to show it on the website.",
+      "nameEn": "Name in English",
+      "nameUr": "Name in Urdu",
+      "description": "Description",
+      "order": "Position in the list",
+      "orderHint": "Lower numbers come first. Areas with the same number are listed by name.",
+      "confirmTitle": "Deactivate {{name}}?",
+      "confirmBody": "It will be removed from the public website until it is reactivated. Nothing is deleted."
+    },
+    "lawyers": {
+      "title": "Lawyer profiles",
+      "lead": "The directory on the public website. A new profile stays a draft until you publish it.",
+      "add": "Add a profile",
+      "editTitle": "Edit the profile of {{name}}",
+      "formDescription": "Enter facts the lawyer has confirmed. No praise, rankings, results or promises.",
+      "empty": "Invite a user with the Lawyer role, then add their profile here.",
+      "account": "Lawyer account",
+      "choicesFailed": "The list of lawyer accounts could not be loaded.",
+      "onePerLine": "One on each line.",
+      "bio": "About the lawyer",
+      "bioHint": "Leave an empty line between paragraphs.",
+      "accountOff": "Hidden: account deactivated"
+    },
+    "articles": {
+      "title": "Articles",
+      "lead": "Legal updates written by the firm. An Admin publishes them.",
+      "add": "Write an article",
+      "editTitle": "Edit article",
+      "empty": "Write the first article. It stays a draft until an Admin publishes it.",
+      "heading": "Title",
+      "body": "Text",
+      "bodyHint": "Explain the law in general terms, without advising on any person’s case. Leave an empty line between paragraphs; start a line with ## to make a heading.",
+      "author": "Written by",
+      "changed": "Last changed",
+      "saveDraft": "Save draft",
+      "saveFirst": "Save your changes before publishing.",
+      "readOnly": "This article is published. Only an Admin can change it.",
+      "adminPublishes": "An Admin publishes drafts.",
+      "back": "Back to articles"
+    }
+  },
+  "enquiries": {
+    "title": "Enquiries",
+    "lead": "Messages sent from the website, newest first.",
+    "loading": "Loading enquiries…",
+    "loadFailed": "The enquiries could not be loaded.",
+    "emptyTitle": "No enquiries to show",
+    "empty": "Messages from the contact form will appear here.",
+    "noMatch": "No enquiry matches these filters.",
+    "type": "Type",
+    "received": "Received",
+    "anyStatus": "All statuses",
+    "anyType": "All types",
+    "open": "Open",
+    "openFrom": "Open enquiry from {{name}}",
+    "from": "Enquiry from {{name}}",
+    "detailDescription": "Sent from the website. Treat the details as confidential.",
+    "statusSaved": "The status was saved.",
+    "status": {
+      "new": "New",
+      "in_progress": "In progress",
+      "closed": "Closed"
+    }
   }
 }

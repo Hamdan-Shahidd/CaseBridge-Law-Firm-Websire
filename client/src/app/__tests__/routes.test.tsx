@@ -1,45 +1,14 @@
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '@/test/render';
-import { server } from '@/test/server';
 
-const healthy = () =>
-  HttpResponse.json({
-    data: { status: 'ok', service: 'api', uptimeSeconds: 1, database: 'up' },
-  });
-
-const unhealthy = () =>
-  HttpResponse.json(
-    { error: { code: 'DATABASE_UNAVAILABLE', message: 'The database is not reachable' } },
-    { status: 503 },
-  );
-
-describe('home page', () => {
-  it('reports that the API is running', async () => {
-    renderApp('/');
-
-    expect(await screen.findByText('The API and database are running.')).toBeInTheDocument();
-  });
-
-  it('reports a failure and recovers on retry', async () => {
-    renderApp('/');
-    server.use(http.get('*/health', unhealthy));
-    // The query retries once, after about a second, before showing the error.
-    const retry = await screen.findByRole('button', { name: 'Try again' }, { timeout: 4000 });
-    expect(screen.getByText('The API cannot be reached.')).toBeInTheDocument();
-
-    server.use(http.get('*/health', healthy));
-    await userEvent.click(retry);
-
-    expect(await screen.findByText('The API and database are running.')).toBeInTheDocument();
-  });
-
-  it('shows the not-legal-advice disclaimer', () => {
+describe('site frame', () => {
+  it('shows the not-legal-advice disclaimer and links to the legal pages', () => {
     renderApp('/');
 
     expect(screen.getByText('Information on this site is not legal advice.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Disclaimer' })).toHaveAttribute('href', '/disclaimer');
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
   });
 
   it('offers a sign-in link to visitors', async () => {
