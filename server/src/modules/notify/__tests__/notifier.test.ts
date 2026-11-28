@@ -131,3 +131,23 @@ describe('renderTemplate', () => {
     ).toThrow();
   });
 });
+
+describe('attachments', () => {
+  it('are stored with the email, so a retry sends the same file', async () => {
+    const clock = useFakeClock();
+    const mailer = createFakeMailer();
+    const notifier = createNotifier({ env, logger: pino({ level: 'silent' }), mailer });
+    const attachments = [
+      { filename: 'consultation.ics', contentType: 'text/calendar', content: 'BEGIN:VCALENDAR' },
+    ];
+    mailer.failNext(1);
+
+    await notifier.notify({ ...passwordChanged, attachments });
+    await notifier.idle();
+    clock.advance(2 * MINUTE);
+    await notifier.processOutbox();
+
+    expect(mailer.sent).toHaveLength(1);
+    expect(mailer.sent[0]?.attachments).toEqual(attachments);
+  });
+});

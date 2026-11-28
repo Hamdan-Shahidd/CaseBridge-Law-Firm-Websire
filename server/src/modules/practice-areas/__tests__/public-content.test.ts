@@ -12,6 +12,7 @@ import { seedContent } from '../../../scripts/seed-content.js';
 import { useTestDatabase } from '../../../test/db.js';
 import { createTestApp } from '../../../test/helpers.js';
 import { ArticleModel } from '../../articles/model.js';
+import { AvailabilityModel } from '../../availability/model.js';
 import { excerptOf } from '../../articles/dto.js';
 import { LawyerProfileModel } from '../../lawyers/model.js';
 import { UserModel } from '../../users/model.js';
@@ -35,6 +36,7 @@ describe('seedContent', () => {
 
     expect(await seedContent()).toEqual({ areas: 3, lawyers: 4, articles: 3 });
     expect(await seedContent()).toEqual({ areas: 0, lawyers: 0, articles: 0 });
+    expect(await AvailabilityModel.countDocuments()).toBe(4);
   });
 
   it('gives sample lawyers no password, so nobody can sign in as them', async () => {

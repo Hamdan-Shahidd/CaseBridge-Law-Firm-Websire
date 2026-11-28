@@ -1,26 +1,20 @@
 import { z } from 'zod';
 import { emailSchema, USER_STATUSES } from './auth.js';
-import { LANGUAGES, paginationQuerySchema, VALIDATION } from './common.js';
+import { LANGUAGES, paginationQuerySchema, phoneNumberSchema, VALIDATION } from './common.js';
 import { ROLES } from './roles.js';
 
-const nameSchema = z
+/** Roman or Urdu script. */
+export const personNameSchema = z
   .string()
   .trim()
   .min(1, { message: VALIDATION.required })
   .max(120, { message: VALIDATION.tooLong });
 
 /** An empty box means "no phone". */
-const phoneSchema = z.union([
-  z.literal('').transform(() => null),
-  z.null(),
-  z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9 ()-]{7,20}$/, { message: VALIDATION.phone }),
-]);
+const phoneSchema = z.union([z.literal('').transform(() => null), z.null(), phoneNumberSchema]);
 
 export const createUserRequestSchema = z.object({
-  name: nameSchema,
+  name: personNameSchema,
   email: emailSchema,
   role: z.enum(ROLES),
   phone: phoneSchema.optional(),
@@ -29,7 +23,7 @@ export const createUserRequestSchema = z.object({
 
 export const updateUserRequestSchema = z
   .object({
-    name: nameSchema,
+    name: personNameSchema,
     role: z.enum(ROLES),
     phone: phoneSchema,
     language: z.enum(LANGUAGES),

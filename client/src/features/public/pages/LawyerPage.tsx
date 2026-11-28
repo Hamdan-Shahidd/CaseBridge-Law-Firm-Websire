@@ -60,7 +60,7 @@ function Profile({ lawyer }: { lawyer: PublicLawyer }) {
           </ul>
         )}
         <Button asChild size="lg">
-          <Link to={`/contact?lawyer=${lawyer.slug}`}>{t('public.bookConsultation')}</Link>
+          <Link to={`/book?lawyer=${lawyer.slug}`}>{t('public.bookConsultation')}</Link>
         </Button>
       </header>
 

@@ -2,6 +2,11 @@ import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createLogger } from './config/logger.js';
 import { connectDatabase, disconnectDatabase, isDatabaseUp } from './db/mongo.js';
+import { startJobsWorker } from './jobs/worker.js';
+import { ConsultationModel } from './modules/bookings/model.js';
+import { CaseModel } from './modules/cases/model.js';
+import { ClientModel } from './modules/clients/model.js';
+import { IntakeModel } from './modules/intakes/model.js';
 import { createSmtpMailer } from './modules/notify/mailer.js';
 import { createNotifier } from './modules/notify/notifier.js';
 import { ensureDefaultTemplates } from './modules/notify/templates.js';
@@ -13,6 +18,11 @@ const logger = createLogger(env);
 try {
   await connectDatabase(env.MONGODB_URI);
   await ensureDefaultTemplates();
+  // Never take bookings before the unique index that prevents double booking exists.
+  // The same for the rules that keep one client per account and one case per intake.
+  await Promise.all(
+    [ConsultationModel, ClientModel, CaseModel, IntakeModel].map((model) => model.init()),
+  );
 } catch (error) {
   logger.fatal(
     { err: error },
@@ -24,6 +34,8 @@ try {
 const notifier = createNotifier({ env, logger, mailer: createSmtpMailer(env) });
 const stopEmailWorker = env.EMAIL_WORKER_ENABLED ? startEmailWorker(notifier, logger) : () => {};
 
+const stopJobs = env.JOBS_ENABLED ? startJobsWorker({ env, notifier }, logger) : () => {};
+
 const server = createApp({ env, logger, notifier, isDatabaseUp }).listen(env.PORT, (error) => {
   if (error) throw error;
   logger.info(`API listening on http://localhost:${env.PORT}`);
@@ -32,6 +44,7 @@ const server = createApp({ env, logger, notifier, isDatabaseUp }).listen(env.POR
 function shutDown(signal: NodeJS.Signals): void {
   logger.info(`${signal} received, shutting down`);
   stopEmailWorker();
+  stopJobs();
   server.close(() => {
     void notifier
       .idle()

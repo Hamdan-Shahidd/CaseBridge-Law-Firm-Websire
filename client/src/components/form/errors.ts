@@ -1,3 +1,4 @@
+import type { FieldError as FormError } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/lib/api';
 
@@ -13,6 +14,19 @@ const KNOWN_CODES = [
   'SLUG_TAKEN',
   'PROFILE_EXISTS',
   'NOT_A_LAWYER',
+  'SLOT_TAKEN',
+  'SLOT_UNAVAILABLE',
+  'HOLD_EXPIRED',
+  'TOO_LATE_TO_CHANGE',
+  'CHECK_REQUIRED',
+  'CHECK_CHANGED',
+  'CONFLICT_NOT_CLEARED',
+  'NEW_CONFLICT_HITS',
+  'CASE_ALREADY_OPENED',
+  'CLIENT_EMAIL_REQUIRED',
+  'EMAIL_BELONGS_TO_TEAM',
+  'EMAIL_BELONGS_TO_OTHER_CLIENT',
+  'CLIENT_ACCOUNT_DEACTIVATED',
 ] as const;
 
 type KnownCode = (typeof KNOWN_CODES)[number];
@@ -34,6 +48,12 @@ export function useErrorText() {
   const { t } = useTranslation();
   return (message: string | undefined) =>
     message?.startsWith('validation.') ? t(message as 'validation.required') : message;
+}
+
+/** The first message of a list field, whether it is about the list or one of its entries. */
+export function firstError(error: unknown): FormError | undefined {
+  if (Array.isArray(error)) return (error as (FormError | undefined)[]).find(Boolean);
+  return error as FormError | undefined;
 }
 
 /** True when the API listed field errors that the form can show beside the fields. */

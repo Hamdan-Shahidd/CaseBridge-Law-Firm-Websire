@@ -128,6 +128,12 @@ export function createUserService(deps: { env: Env; notifier: Notifier }) {
       return { user: toUserDto(user), inviteLink };
     },
 
+    /** Emails the first sign-in link to an account another module has just made or found. */
+    async sendFirstInvite(user: UserDocument, actor: Actor): Promise<void> {
+      await sendInvite(user, actor);
+      await record(actor, 'user.invite', user);
+    },
+
     async resendInvite(id: string, actor: Actor): Promise<void> {
       const user = await findOr404(id);
       if (!user.isActive) {

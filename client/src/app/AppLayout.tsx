@@ -18,8 +18,17 @@ export function AppLayout() {
         <NavLink to="/app" end className={linkClass}>
           {t('nav.dashboard')}
         </NavLink>
+        <NavLink to="/app/consultations" className={linkClass}>
+          {t('nav.consultations')}
+        </NavLink>
+        <NavLink to="/app/availability" className={linkClass}>
+          {t('nav.availability')}
+        </NavLink>
         <NavLink to="/app/enquiries" className={linkClass}>
           {t('nav.enquiries')}
+        </NavLink>
+        <NavLink to="/app/intakes" className={linkClass}>
+          {t('nav.intakes')}
         </NavLink>
         <NavLink to="/app/articles" className={linkClass}>
           {t('nav.articles')}

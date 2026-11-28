@@ -62,6 +62,18 @@ const publicRoutes: RouteObject[] = [
       import('@/features/public/pages/ArticlePage').then((m) => ({ Component: m.ArticlePage })),
   },
   {
+    path: 'book',
+    lazy: () =>
+      import('@/features/booking/pages/BookPage').then((m) => ({ Component: m.BookPage })),
+  },
+  {
+    path: 'bookings/:id/manage',
+    lazy: () =>
+      import('@/features/booking/pages/ManageBookingPage').then((m) => ({
+        Component: m.ManageBookingPage,
+      })),
+  },
+  {
     path: 'contact',
     lazy: () =>
       import('@/features/public/pages/ContactPage').then((m) => ({ Component: m.ContactPage })),
@@ -126,6 +138,41 @@ export const routes: RouteObject[] = [
                 lazy: () =>
                   import('@/features/dashboard/pages/AppHomePage').then((m) => ({
                     Component: m.AppHomePage,
+                  })),
+              },
+              {
+                path: 'consultations',
+                lazy: () =>
+                  import('@/features/booking/pages/ConsultationsPage').then((m) => ({
+                    Component: m.ConsultationsPage,
+                  })),
+              },
+              {
+                path: 'availability',
+                lazy: () =>
+                  import('@/features/booking/pages/AvailabilityPage').then((m) => ({
+                    Component: m.AvailabilityPage,
+                  })),
+              },
+              {
+                path: 'intakes',
+                lazy: () =>
+                  import('@/features/intakes/pages/IntakesPage').then((m) => ({
+                    Component: m.IntakesPage,
+                  })),
+              },
+              {
+                path: 'intakes/new',
+                lazy: () =>
+                  import('@/features/intakes/pages/NewIntakePage').then((m) => ({
+                    Component: m.NewIntakePage,
+                  })),
+              },
+              {
+                path: 'intakes/:id',
+                lazy: () =>
+                  import('@/features/intakes/pages/IntakePage').then((m) => ({
+                    Component: m.IntakePage,
                   })),
               },
               {

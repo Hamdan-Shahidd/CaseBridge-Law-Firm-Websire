@@ -26,7 +26,7 @@ npm test                     # server and client
 npm run build
 npm run format               # Prettier on everything
 npm run seed:admin -w @casebridge/server -- --name "Full Name" --email you@example.com
-npm run seed:content -w @casebridge/server   # sample practice areas, lawyers and articles
+npm run seed:content -w @casebridge/server   # sample practice areas, lawyers, working hours, articles
 ```
 
 One workspace or one test file:

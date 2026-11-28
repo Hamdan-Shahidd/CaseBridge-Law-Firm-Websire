@@ -128,7 +128,7 @@ describe('lawyer directory', () => {
     }
     expect(screen.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
       'href',
-      '/contact?lawyer=ayesha-sample',
+      '/book?lawyer=ayesha-sample',
     );
   });
 
@@ -158,6 +158,10 @@ describe('practice areas and articles', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('A second paragraph.')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Ayesha Sample' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
+      'href',
+      '/book?area=family',
+    );
     expect(screen.getByRole('link', { name: 'Contact the office' })).toHaveAttribute(
       'href',
       '/contact?type=family',
@@ -246,19 +250,5 @@ describe('contact form', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts.');
     expect(screen.getByLabelText('Your name')).toHaveValue('Test Person');
     expect(screen.getByLabelText('Type of enquiry')).toHaveValue('family');
-  });
-
-  it('starts a consultation request with the chosen lawyer', async () => {
-    server.use(
-      http.get('*/api/v1/public/lawyers/ayesha-sample', () =>
-        HttpResponse.json({ data: { lawyer: sampleLawyer } }),
-      ),
-    );
-    renderApp('/contact?lawyer=ayesha-sample');
-
-    expect(await screen.findByLabelText('Your enquiry')).toHaveValue(
-      'I would like to ask about a consultation with Ayesha Sample.',
-    );
-    expect(screen.getByText(/Online booking is not available yet/)).toBeInTheDocument();
   });
 });

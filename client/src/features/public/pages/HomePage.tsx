@@ -57,7 +57,7 @@ export function HomePage() {
         </p>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <Link to="/contact">{t('public.bookConsultation')}</Link>
+            <Link to="/book">{t('public.bookConsultation')}</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
             <Link to="/lawyers">{t('public.home.browseLawyers')}</Link>

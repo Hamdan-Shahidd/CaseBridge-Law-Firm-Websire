@@ -78,7 +78,7 @@ casebridge/
 | ics | `.ics` attachments for bookings. |
 | docx | Turns a Tiptap draft into a .docx file, including right-to-left paragraphs for Urdu text. |
 | node-cron + a Mongo outbox in `notifications` | Retries, a delivery log and exactly-once sending, without Redis. |
-| fastest-levenshtein + a custom name normaliser | Fuzzy matching for the conflict check (see section 5). |
+| A small matcher of our own (no library) | Fuzzy matching for the conflict check (see section 5). |
 | Vitest + Supertest + mongodb-memory-server (replica-set mode) | Tests run against real indexes and transactions, including the 20-parallel-holds test. |
 | tsx (dev), tsc (build) | Simple TypeScript tooling. |
 
@@ -134,6 +134,30 @@ The approved design is in `docs/M1-PLAN.md`. Changes made while building it:
 - **SEO** is set in the browser (`lib/seo.ts`): title, description, canonical, Open Graph and `LegalService` JSON-LD. Search engines that run JavaScript see it; link previews that do not will show only `index.html`. Pre-rendering is undecided. Set `VITE_SITE_URL` in production.
 - **Booking buttons** open the contact form until online booking (slice 10).
 - **Before launch:** a lawyer reviews the public copy. The privacy page states no retention period and cites no law.
+
+### M3 notes (slices 9–11, built)
+
+- **Double booking:** `consultations` has a unique index on `{lawyerId, units}` for `held` and `confirmed`. The API waits for it before listening. No code looks before writing: a duplicate key becomes `SLOT_TAKEN`.
+- **Rules** are constants in `shared/src/booking.ts`: holds 10 minutes, changes until 24 hours before, bookings from 3 hours to 60 days ahead, a half-hour grid.
+- **Paths differ from spec section 5:** booking routes are under `/api/v1/public/bookings/`, lawyers are addressed by slug, and `lookup` and `release` were added.
+- **Slots** accept up to 61 days in one request, so the calendar loads once. Reading slots is under the general rate limit only; the stricter booking limit (30 per 15 minutes per address) covers everything that changes data, and lookup.
+- **Online meetings:** a lawyer may offer online without saving a video link; the email then says the office will send one.
+- **Manage link:** `/bookings/<id>/manage#<token>`. Only a hash is stored. The token stays in the address so a reload works. The link stops working once the consultation starts.
+- **Reminders:** `runDueJobs()`, every 5 minutes by node-cron and on demand by `POST /internal/jobs/run` with `x-jobs-secret` (set `JOBS_SECRET`; point cron-job.org at it in production). The reminder carries no link, because changes are closed by then.
+- **Firm side:** new permission `consultations.manage`. Staff, Admins and the booked lawyer may cancel any time before the start.
+- **Accounts:** the optional account reuses the client invite. An existing email gets the same answer, so booking reveals nothing about who has an account.
+- **Not yet:** hearings (M6) do not block booking times; consultations are not linked to client records (M4).
+
+### M4 notes (slices 12 and part of 13, built)
+
+- **Intake:** one per consultation or enquiry (asked again, the same one comes back). Staff, Admins and Lawyers see all intakes; a Lawyer may start one only from their own consultation.
+- **States:** draft → checked → cleared or conflict → opened. Changing any client or opposing-party name or alias returns it to draft.
+- **Who is searched:** client records, opposing parties in cases, and everyone in other intakes without a case. Accounts without a client record (booking accounts, hand-made invites) are not searched.
+- **What a hit shows:** the other name, its side, case numbers and whom to ask; never facts or case titles. A hit is a warning when the two are on opposite sides.
+- **Decision:** Lawyers only, on the check they were shown (`checkedAt`). They may change it until a case is opened.
+- **Open case:** needs "No conflict", the client's email and at least one active Lawyer. The check runs again; a new warning sends the intake back for a decision. Client account, client record, case and intake change in one transaction; the invite is sent afterwards. An existing client account is reused only if the name is the same or very similar.
+- **Case numbers** are the firm's own, `YYYY-0001`, in a `counters` collection. Court numbers can be recorded with M5.
+- **Left for slice 13:** the case list, filters and access scoping.
 
 ## 3. Free-tier hosting
 
@@ -242,11 +266,14 @@ If time runs short, cut from the bottom: G7, G4, then the G6 reports. The must-h
 
 ### Conflict check with Roman and Urdu names
 
-- **Roman script:** lower-case; remove dots and extra spaces; drop titles and connectors (Mr, Mrs, Dr, Ch./Chaudhry, Syed, s/o, d/o, w/o, bin, binte); map variant spellings (Muhammad, Mohammad, Mohd, Muhammed, M.).
-- **Urdu script:** Unicode NFKC; remove diacritics (U+064B–U+065F, U+0670) and tatweel; map Arabic letter forms to Urdu forms (ي→ی, ك→ک, ه→ہ); drop the same titles in Urdu (سید، چوہدری، ولد، بنت، زوجہ).
-- **Matching:** compare normalised tokens with Levenshtein or Jaro-Winkler within each script. Each hit shows why it matched.
-- **Across scripts:** parties have optional `aliases` for the other script's spelling. A rough Urdu-to-Roman key catches some extra cases. The check finds candidates; a Lawyer still decides.
-- **Searchable parties:** precompute `nameKeys` on `clients`, and on opposing parties in both `intakes` and `cases`, with indexes, so the check is one query per collection.
+Built in `server/src/modules/intakes/matching/`; the word lists are in `words.ts`.
+
+- **Roman script:** lower-case; remove dots, marks and extra spaces; leave out titles (Mr, Dr, Ch., Syed and the like) and company endings; split off what follows s/o, d/o, w/o, bin or bint as the parent's name; one spelling for common variants (Muhammad, Mohammad, Mohd, M.); join Abdul compounds.
+- **Urdu script:** Unicode NFKC; remove vowel marks and the stretching line; map Arabic letter forms to Urdu forms (ي→ی, ك→ک, ه→ہ); the same titles and relation words in Urdu.
+- **Matching:** word by word, in any order: equal, a typing slip (edit distance counting swapped letters), the same consonant skeleton, or an initial. "Muhammad" in only one name is overlooked. Each hit lists its reasons.
+- **Across scripts:** consonant skeletons are compared, and parties may have `aliases`. Such hits are never more than "possible".
+- **No database name keys:** every client, case party and intake party is compared in memory, so a changed rule needs no migration and no filter can hide a candidate. Revisit if parties reach tens of thousands.
+- The check finds candidates; a Lawyer decides.
 
 ### Collections the spec doesn't list
 

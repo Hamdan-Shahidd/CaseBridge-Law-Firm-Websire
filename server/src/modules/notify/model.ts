@@ -2,6 +2,15 @@ import { model, Schema, type InferSchemaType } from 'mongoose';
 
 export const DELIVERY_STATUSES = ['pending', 'sending', 'sent', 'failed'] as const;
 
+const attachmentSchema = new Schema(
+  {
+    filename: { type: String, required: true },
+    contentType: { type: String, required: true },
+    content: { type: String, required: true },
+  },
+  { _id: false },
+);
+
 /** The email outbox and delivery log. The in-app bell (M9) reads from here too. */
 const notificationSchema = new Schema(
   {
@@ -11,6 +20,8 @@ const notificationSchema = new Schema(
     to: { type: String, required: true },
     subject: { type: String, required: true },
     text: { type: String, required: true },
+    /** Kept with the email, so a retry sends the same files. */
+    attachments: { type: [attachmentSchema], default: [] },
     deliveryStatus: { type: String, enum: DELIVERY_STATUSES, default: 'pending', required: true },
     attempts: { type: Number, default: 0, required: true },
     nextAttemptAt: { type: Date, default: () => new Date() },

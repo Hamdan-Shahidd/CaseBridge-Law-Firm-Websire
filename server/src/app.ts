@@ -7,14 +7,18 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Env } from './config/env.js';
 import { mountRoutes } from './http/routes.js';
+import { createJobsTrigger } from './jobs/trigger.js';
 import { createRequireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { requireTrustedOrigin } from './middleware/origin.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
 import { articleRoutes } from './modules/articles/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { availabilityRoutes } from './modules/availability/routes.js';
+import { bookingRoutes } from './modules/bookings/routes.js';
 import { enquiryRoutes } from './modules/enquiries/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
+import { intakeRoutes } from './modules/intakes/routes.js';
 import { lawyerRoutes } from './modules/lawyers/routes.js';
 import type { Notifier } from './modules/notify/notifier.js';
 import { practiceAreaRoutes } from './modules/practice-areas/routes.js';
@@ -53,6 +57,9 @@ export function createApp({ env, logger, notifier, isDatabaseUp }: AppDependenci
   // Not rate limited: hosting health checks and the keep-alive pinger call it often.
   app.use('/health', healthRoutes(isDatabaseUp));
 
+  // Outside /api: a scheduler sends no browser Origin, and proves itself with a secret instead.
+  app.post('/internal/jobs/run', createJobsTrigger({ env, notifier }));
+
   app.use(
     '/api',
     createRateLimiter({ windowMs: env.RATE_LIMIT_WINDOW_MS, limit: env.RATE_LIMIT_MAX }),
@@ -69,6 +76,9 @@ export function createApp({ env, logger, notifier, isDatabaseUp }: AppDependenci
       ...lawyerRoutes(),
       ...articleRoutes(),
       ...enquiryRoutes(env),
+      ...availabilityRoutes(),
+      ...bookingRoutes({ env, notifier }),
+      ...intakeRoutes({ env, notifier }),
     ],
     createRequireAuth(env),
   );

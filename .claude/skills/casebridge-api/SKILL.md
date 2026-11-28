@@ -84,6 +84,21 @@ Check twice: the permission on the route, then the record in the service. A role
 
 POST, PUT, PATCH and DELETE under `/api` must carry an `Origin` from `CORS_ORIGINS` (`middleware/origin.ts`), which blocks cross-site request forgery. Server-to-server routes (payment webhooks, `/internal`) must be mounted before that middleware, with their own signature or token check.
 
+## Bookings, jobs and secrets
+
+- Anything that takes an appointment time writes first and handles the duplicate key (`isDuplicateKey` → 409 `SLOT_TAKEN`). Never replace the unique index with a lookup.
+- Times go through `lib/time.ts`: stored UTC, entered and shown in Asia/Karachi.
+- Work due by the clock belongs in `jobs/run-due-jobs.ts`. Claim each item with an atomic update before acting, so overlapping runs cannot repeat it.
+- Routes for machines (`/internal/*`) are mounted in `app.ts` before the `/api` middleware, outside the route table, and check their own secret with `timingSafeEqual`.
+- Attach files to email through `notify({ attachments })`; they are stored with the outbox entry.
+- Secrets in email links go after the `#`, are sent back in a request body, and only their hash is stored.
+
+## Intakes and cases
+
+- A case is opened only through `intakes/open-case.ts`, which requires a Lawyer's "No conflict" and re-runs the check. Do not create cases another way without the same gate.
+- New kinds of party (for example witnesses) must be added to the candidates in `intakes/conflicts.ts`.
+- Writes that must happen together use `mongoose.connection.transaction`, passing the session to every query; send email only after it commits.
+
 ## Lists and pagination
 
 Every list is paginated with `paginationQuerySchema` from shared: `?page=1&limit=20`, limit lowered to 100.

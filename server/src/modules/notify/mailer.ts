@@ -1,10 +1,18 @@
 import nodemailer from 'nodemailer';
 import type { Env } from '../../config/env.js';
 
+/** A text file sent with an email, such as a calendar entry. */
+export interface MailAttachment {
+  filename: string;
+  contentType: string;
+  content: string;
+}
+
 export interface MailMessage {
   to: string;
   subject: string;
   text: string;
+  attachments?: MailAttachment[];
 }
 
 /** Sends one email. Only `notify()` should call it. */

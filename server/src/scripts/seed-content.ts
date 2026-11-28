@@ -1,9 +1,11 @@
 /**
- * Sample public-site content: 3 practice areas, 4 lawyers and 3 articles. Everything is made up
+ * Sample public-site content: 3 practice areas, 4 lawyers with working hours and 3 articles. Everything is made up
  * and labelled as sample data. Safe to run again: it only adds what is missing and never changes
  * anything an Admin has edited.
  */
+import type { Types } from 'mongoose';
 import { ArticleModel } from '../modules/articles/model.js';
+import { AvailabilityModel } from '../modules/availability/model.js';
 import { LawyerProfileModel } from '../modules/lawyers/model.js';
 import { PracticeAreaModel } from '../modules/practice-areas/model.js';
 import { UserModel } from '../modules/users/model.js';
@@ -122,6 +124,27 @@ const ARTICLES = [
   },
 ];
 
+const WEEKDAYS = [1, 2, 3, 4, 5];
+
+/** Sample working hours: Monday to Friday, 09:00 to 17:00 with a lunch break. */
+async function addSampleHours(lawyerId: Types.ObjectId, position: number) {
+  await AvailabilityModel.updateOne(
+    { lawyerId },
+    {
+      $setOnInsert: {
+        lawyerId,
+        slotMinutes: position === 2 ? 60 : 30,
+        weeklyHours: WEEKDAYS.map((day) => ({ day, start: '09:00', end: '17:00' })),
+        breaks: WEEKDAYS.map((day) => ({ day, start: '13:00', end: '14:00' })),
+        daysOff: [],
+        modes: ['in_person', 'online'],
+        meetingUrl: position === 0 ? 'https://meet.example.test/sample-room' : null,
+      },
+    },
+    { upsert: true },
+  );
+}
+
 export async function seedContent(): Promise<{
   areas: number;
   lawyers: number;
@@ -158,6 +181,11 @@ export async function seedContent(): Promise<{
       isPublished: true,
     });
     added.lawyers += 1;
+  }
+
+  for (const [position, lawyer] of LAWYERS.entries()) {
+    const profile = await LawyerProfileModel.findOne({ slug: lawyer.slug }, { userId: 1 }).lean();
+    if (profile) await addSampleHours(profile.userId, position);
   }
 
   for (const article of ARTICLES) {

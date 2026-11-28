@@ -33,7 +33,10 @@
     "footer": "Footer",
     "articles": "Articles",
     "lawyerProfiles": "Lawyer profiles",
-    "enquiries": "Enquiries"
+    "enquiries": "Enquiries",
+    "consultations": "Consultations",
+    "availability": "Working hours",
+    "intakes": "Intakes"
   },
   "roles": {
     "client": "Client",
@@ -59,7 +62,13 @@
     "slug": "Use small English letters, numbers and single hyphens, for example family-law.",
     "slugRequired": "Type a web address in English letters. One cannot be made from this name.",
     "tooMany": "There are too many entries.",
-    "messageTooShort": "Write at least 10 characters."
+    "messageTooShort": "Write at least 10 characters.",
+    "timeStep": "Choose a time on the hour or half hour.",
+    "timeOrder": "The end must be after the start.",
+    "rangeOverlap": "This overlaps another time on the same day.",
+    "breakOutsideHours": "A break must be inside the working hours for that day.",
+    "date": "Choose a valid date.",
+    "httpsUrl": "Enter a full link that starts with https://."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -73,7 +82,20 @@
     "USER_DEACTIVATED": "Reactivate this user before sending an invite.",
     "SLUG_TAKEN": "That web address is already used. Choose another.",
     "PROFILE_EXISTS": "This lawyer already has a profile.",
-    "NOT_A_LAWYER": "Profiles can be made only for accounts with the Lawyer role."
+    "NOT_A_LAWYER": "Profiles can be made only for accounts with the Lawyer role.",
+    "SLOT_TAKEN": "That time was just taken. Please choose another.",
+    "SLOT_UNAVAILABLE": "That time is no longer available. Please choose another.",
+    "HOLD_EXPIRED": "The time is no longer held. Please choose it again.",
+    "TOO_LATE_TO_CHANGE": "It is too late to change this online. Please contact the office.",
+    "CHECK_REQUIRED": "Run the conflict check first.",
+    "CHECK_CHANGED": "The intake changed while you were looking at it. Check what is shown now.",
+    "CONFLICT_NOT_CLEARED": "A Lawyer must mark the check “No conflict” before a case can be opened.",
+    "NEW_CONFLICT_HITS": "New possible conflicts appeared since the decision. Look at the check below; a Lawyer must decide again.",
+    "CASE_ALREADY_OPENED": "A case has already been opened from this intake.",
+    "CLIENT_EMAIL_REQUIRED": "Add the client’s email address, so the portal invite can be sent.",
+    "EMAIL_BELONGS_TO_TEAM": "That email belongs to a member of the firm. Use the client’s own email.",
+    "EMAIL_BELONGS_TO_OTHER_CLIENT": "That email belongs to an account with a different name. Use the client’s own email, or correct the name.",
+    "CLIENT_ACCOUNT_DEACTIVATED": "The account with that email is deactivated. An Admin must reactivate it first."
   },
   "auth": {
     "checkingSession": "Checking your sign-in…",
@@ -128,7 +150,7 @@
     "title": "Your portal",
     "welcome": "Welcome, {{name}}.",
     "consultationsTitle": "Consultation history",
-    "consultationsEmpty": "Your consultations will appear here once you have booked one."
+    "consultationsEmpty": "Consultations booked with your email address will appear here."
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}.",
@@ -272,11 +294,11 @@
       "lead": "What this website collects and what it is used for.",
       "collect": {
         "title": "What is collected",
-        "body": "When you send the contact form: your name, email address, phone number if you give one, the type of enquiry and your message. The website also records the network (IP) address a request came from, to limit misuse and to keep a security log. If you have an account, the firm holds the details needed to run it."
+        "body": "When you send the contact form: your name, email address, phone number if you give one, the type of enquiry and your message. When you book a consultation: your name, phone number, email address, your short summary of the issue, the lawyer and the time. The website also records the network (IP) address a request came from, to limit misuse and to keep a security log. If you have an account, the firm holds the details needed to run it."
       },
       "use": {
         "title": "How it is used",
-        "body": "Enquiry details are used to read and answer your enquiry. Members of the firm who handle enquiries can see them."
+        "body": "Enquiry and booking details are used to answer you, to arrange the consultation and to email you about it. Members of the firm who handle enquiries and bookings can see them."
       },
       "share": {
         "title": "Who else handles it",
@@ -308,10 +330,7 @@
       "sending": "Sending…",
       "sentTitle": "Your enquiry was sent",
       "sentBody": "It is now with the office. Sending it does not make you a client of the firm.",
-      "another": "Send another enquiry",
-      "bookingNote": "Online booking is not available yet. Send this form to ask the office for a consultation.",
-      "bookingMessage": "I would like to ask about a consultation with {{name}}.",
-      "preparing": "Preparing the form…"
+      "another": "Send another enquiry"
     }
   },
   "lawyers": {
@@ -422,6 +441,283 @@
       "new": "New",
       "in_progress": "In progress",
       "closed": "Closed"
+    }
+  },
+  "booking": {
+    "title": "Book a consultation",
+    "metaDescription": "Choose a lawyer and an open time for a consultation.",
+    "lead": "Choose a lawyer and a time, then give your details. No account is needed.",
+    "stepOf": "Step {{step}} of {{total}}",
+    "steps": {
+      "lawyer": "Choose a lawyer",
+      "time": "Choose a date and time",
+      "details": "Your details",
+      "review": "Check and confirm",
+      "done": "Consultation booked"
+    },
+    "choose": "Choose",
+    "chooseLawyer": "Choose {{name}}",
+    "with": "Consultation with {{name}}",
+    "changeLawyer": "Change lawyer",
+    "lawyerGone": "This lawyer cannot be booked online.",
+    "loadingTimes": "Loading open times…",
+    "timesFailed": "The open times could not be loaded.",
+    "noTimesTitle": "No open times",
+    "noTimes": "There are no times open for online booking. Please contact the office.",
+    "timeZone": "Times are shown in Pakistan time.",
+    "pakistanTime": "Pakistan time",
+    "modeLabel": "How you will meet",
+    "mode": {
+      "in_person": "In person at the office",
+      "online": "Online (video call)"
+    },
+    "holdTime": "Continue with this time",
+    "holding": "Holding the time…",
+    "held": "This time is held for you for {{time}}.",
+    "endingSoon": "Less than 2 minutes remain to confirm this time.",
+    "chosen": "Chosen: {{day}} at {{time}} (Pakistan time).",
+    "changeTime": "Change time",
+    "notices": {
+      "slotTaken": "That slot was just taken. The list below is up to date; please choose another time.",
+      "slotUnavailable": "That time is no longer available. Please choose another.",
+      "holdExpired": "The 10 minutes ran out, so the time was released. Please choose it again."
+    },
+    "summary": "Briefly, what is it about?",
+    "emailHint": "The confirmation and the link to change the booking are sent here.",
+    "createAccount": "Create an account to see my bookings",
+    "createAccountHint": "You will get an email to choose a password.",
+    "consent": "The firm uses these details to arrange the consultation. Booking does not make you a client. Read more:",
+    "review": "Review booking",
+    "changeRule": "You can reschedule or cancel online until 24 hours before the start.",
+    "confirm": "Confirm booking",
+    "confirming": "Confirming…",
+    "editDetails": "Edit details",
+    "confirmed": "Your consultation is booked. A confirmation is on its way to",
+    "confirmedNext": "The email has a calendar file and a link to reschedule or cancel up to 24 hours before.",
+    "fields": {
+      "lawyer": "Lawyer",
+      "day": "Date",
+      "time": "Time",
+      "link": "Video link"
+    },
+    "manage": {
+      "title": "Your consultation",
+      "loading": "Loading your booking…",
+      "loadFailed": "The booking could not be loaded.",
+      "deadLink": "This link does not open a booking. It stops working once the consultation has started. Check that you used the whole link from the email, or contact the office.",
+      "cancelled": "This consultation is cancelled.",
+      "closed": "It is less than 24 hours before the start, so it can no longer be changed online. Please contact the office.",
+      "newTime": "Choose a new time",
+      "chooseTime": "Choose a new date and time",
+      "move": "Move booking",
+      "moveTo": "Move to {{day}}, {{time}}",
+      "moved": "Your consultation was moved.",
+      "keep": "Keep this booking",
+      "cancel": "Cancel booking",
+      "cancelTitle": "Cancel this consultation?",
+      "cancelBody": "The time will be offered to others. This cannot be undone.",
+      "bookAgain": "Book another consultation"
+    }
+  },
+  "availability": {
+    "title": "Working hours",
+    "lead": "When consultations can be booked. All times are Pakistan time.",
+    "lawyer": "Lawyer",
+    "noLawyers": "Invite a user with the Lawyer role first.",
+    "loading": "Loading working hours…",
+    "loadFailed": "The working hours could not be loaded.",
+    "slotLength": "Length of a consultation",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours": "Weekly working hours",
+    "breaks": "Weekly breaks",
+    "none": "None added.",
+    "addHours": "Add working hours",
+    "addBreak": "Add a break",
+    "row": "{{title}}, row {{number}}",
+    "day": "Day",
+    "start": "From",
+    "end": "To",
+    "remove": "Remove",
+    "removeRow": "Remove {{row}}",
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "daysOff": "Days off",
+    "dayOffDate": "Date off",
+    "addDayOff": "Add day off",
+    "modes": "How consultations can take place",
+    "meetingUrl": "Video-call link for online consultations",
+    "meetingUrlHint": "Sent to people who book online, for example your own Google Meet or Zoom room. Without it, their email says the office will send a link.",
+    "existing": "Changes here do not move or cancel consultations already booked.",
+    "save": "Save working hours",
+    "saved": "The working hours of {{name}} were saved."
+  },
+  "consultations": {
+    "title": "Consultations",
+    "lead": "Booked through the website, soonest first. Times are Pakistan time.",
+    "show": "Show",
+    "upcoming": "From today",
+    "all": "All dates",
+    "loading": "Loading consultations…",
+    "loadFailed": "The consultations could not be loaded.",
+    "emptyTitle": "No consultations to show",
+    "empty": "Bookings made on the website will appear here.",
+    "when": "When",
+    "visitor": "Visitor",
+    "openFor": "Open consultation with {{name}} on {{when}}",
+    "with": "Consultation with {{name}}",
+    "status": {
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "cancelledByFirm": "Cancelled by the firm"
+    },
+    "cancel": "Cancel consultation",
+    "cancelTitle": "Cancel the consultation with {{name}}?",
+    "cancelBody": "They will be emailed that the office cancelled it. This cannot be undone.",
+    "cancelled": "The consultation was cancelled and the visitor was emailed."
+  },
+  "intakes": {
+    "title": "Intakes",
+    "lead": "New clients, from a consultation or enquiry to an opened case.",
+    "new": "New intake",
+    "newLead": "Check the details, add the other side, then run the conflict check.",
+    "needsSource": "Start an intake from a consultation or an enquiry.",
+    "create": "Create intake",
+    "saveChanges": "Save changes",
+    "saved": "The intake was saved.",
+    "start": "Start intake",
+    "loading": "Loading intakes…",
+    "loadFailed": "The intake could not be loaded.",
+    "emptyTitle": "No intakes to show",
+    "noMatch": "No intake has this status.",
+    "startedBy": "Started by",
+    "started": "Started",
+    "back": "Back to intakes",
+    "from": {
+      "consultation": "From a consultation. Started by {{name}} on {{date}}.",
+      "enquiry": "From an enquiry. Started by {{name}} on {{date}}."
+    },
+    "status": {
+      "draft": "Not checked",
+      "checked": "Waiting for a Lawyer",
+      "cleared": "No conflict",
+      "conflict": "Conflict found",
+      "opened": "Case opened"
+    },
+    "details": "Details",
+    "client": "Client",
+    "kind": "Client is a",
+    "kinds": {
+      "person": "Person",
+      "business": "Business"
+    },
+    "clientName": "Client name",
+    "clientAliases": "Other spellings of the client’s name",
+    "aliasesHint": "One on each line, for example the Urdu spelling. The check searches these too.",
+    "emailHint": "Needed to open a case: the portal invite is sent here.",
+    "opposing": "Opposing parties",
+    "opposingHint": "Everyone on the other side. Add a father’s name as “s/o” if you know it.",
+    "party": "Opposing party {{number}}",
+    "partyName": "Name of opposing party {{number}}",
+    "partyAliases": "Other spellings for opposing party {{number}}",
+    "addParty": "Add an opposing party",
+    "removeParty": "Remove opposing party {{number}}",
+    "caseType": "Case type",
+    "facts": "Short facts",
+    "factsHint": "What happened and what the client wants, briefly.",
+    "changeClears": "Changing the client’s or an opposing party’s name clears the conflict check and the decision.",
+    "checkTitle": "Conflict check",
+    "checkIntro": "The check searches every client, every opposing party and everyone in other intakes for similar names.",
+    "runCheck": "Run conflict check",
+    "runAgain": "Run the check again",
+    "checkedAt": "Checked on {{date}}.",
+    "results": "Matching names",
+    "noHits": "No similar name was found.",
+    "warningCount_one": "{{count}} possible conflict found.",
+    "warningCount_other": "{{count}} possible conflicts found.",
+    "infoOnly_one": "No possible conflict. {{count}} similar name is shown for information.",
+    "infoOnly_other": "No possible conflict. {{count}} similar names are shown for information.",
+    "severity": {
+      "warning": "Possible conflict",
+      "info": "For information"
+    },
+    "strength": {
+      "exact": "Same name",
+      "strong": "Very similar",
+      "possible": "Possible match"
+    },
+    "matchRole": {
+      "client": "Existing client",
+      "opposing": "Opposing party",
+      "prospective": "Came to the office; no case opened"
+    },
+    "matches": {
+      "client": "Matches the client:",
+      "opposing": "Matches the opposing party:"
+    },
+    "why": "Why it matched",
+    "reasons": {
+      "identical": "The names are the same.",
+      "spelling": "Treated as the same spelling: {{pairs}}.",
+      "ignored": "Titles and company endings ignored: {{words}}.",
+      "order": "The same words in a different order.",
+      "spacing": "The same letters, spaced differently.",
+      "typo": "Spelling differs slightly: {{pairs}}.",
+      "sound": "Sounds alike: {{pairs}}.",
+      "initial": "An initial fits the name: {{pairs}}.",
+      "muhammad": "“Muhammad” is in only one of the names.",
+      "extra": "One name has more words: {{words}}.",
+      "script": "The Urdu and English spellings sound alike.",
+      "alias": "Matched on the other spelling: {{words}}.",
+      "parentSame": "The father’s or husband’s name also matches.",
+      "parentDiffers": "The father’s or husband’s name is different."
+    },
+    "cases": "Case {{numbers}}",
+    "ask": "Ask: {{names}}",
+    "decisionTitle": "Lawyer’s decision",
+    "decisionNeedsCheck": "Run the conflict check before deciding.",
+    "decisionPrompt": "Read every match above, then decide.",
+    "decisionWaiting": "Waiting for a Lawyer to decide.",
+    "note": "Note on the decision",
+    "noteHint": "Kept with the record, for example why a match is a different person.",
+    "noConflict": "No conflict",
+    "conflictFound": "Conflict found",
+    "decided": {
+      "no_conflict": "Marked “No conflict”.",
+      "conflict_found": "Marked “Conflict found”."
+    },
+    "decisionBy": {
+      "no_conflict": "Marked “No conflict” by {{name}} on {{date}}.",
+      "conflict_found": "Marked “Conflict found” by {{name}} on {{date}}."
+    },
+    "clearTitle_one": "Mark “No conflict” with {{count}} possible conflict?",
+    "clearTitle_other": "Mark “No conflict” with {{count}} possible conflicts?",
+    "clearBody": "This allows a case to be opened. Your name and the time are recorded.",
+    "openTitle": "Open the case",
+    "blocked": {
+      "unsaved": "Save your changes first.",
+      "undecided": "A Lawyer must mark the conflict check “No conflict” before a case can be opened.",
+      "conflict": "A Lawyer found a conflict, so a case cannot be opened.",
+      "email": "Add the client’s email address above, so the portal invite can be sent."
+    },
+    "caseTitle": "Case title",
+    "caseTitleHint": "For example the parties’ names and the matter.",
+    "court": "Court",
+    "assigned": "Assigned lawyers",
+    "inviteNote": "The client will get a portal invite at",
+    "openCase": "Open case and invite the client",
+    "opening": "Opening the case…",
+    "opened": "Case {{number}} is open:",
+    "invite": {
+      "sent": "A portal invite was sent to",
+      "already_active": "No invite was needed: the client can already sign in with"
     }
   }
 }

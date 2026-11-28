@@ -120,6 +120,7 @@ Script `npm run seed:admin -w @casebridge/server -- --email … --name …`:
 | enquiries.create, bookings.create (hold, confirm) | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | bookings.change (reschedule, cancel) | signed link | signed link | | ✓ | ✓ | link = that booking |
 | consultations.read | | ✓ | ✓ | ✓ | ✓ | C own · L own · S/A all |
+| consultations.manage | | | ✓ | ✓ | ✓ | L own · S/A all |
 | availability.manage | | | ✓ | ✓ | ✓ | L own · S/A all |
 | enquiries.read, enquiries.update | | | ✓ read | ✓ | ✓ | all |
 | intakes.manage (create, conflict check, open case) | | | ✓ | ✓ | ✓ | all |

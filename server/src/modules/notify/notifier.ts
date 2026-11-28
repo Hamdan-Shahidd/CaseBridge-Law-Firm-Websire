@@ -2,7 +2,7 @@ import type { Language } from '@casebridge/shared';
 import mongoose, { type QueryFilter, type Types } from 'mongoose';
 import type { Logger } from 'pino';
 import type { Env } from '../../config/env.js';
-import type { Mailer } from './mailer.js';
+import type { MailAttachment, Mailer } from './mailer.js';
 import { NotificationModel, type Notification } from './model.js';
 import { loadTemplate, renderTemplate, type TemplateKey } from './templates.js';
 
@@ -19,6 +19,7 @@ export interface NotifyInput {
   templateKey: TemplateKey;
   data: Record<string, unknown>;
   language?: Language;
+  attachments?: MailAttachment[];
 }
 
 export interface Notifier {
@@ -67,7 +68,17 @@ export function createNotifier(deps: { env: Env; logger: Logger; mailer: Mailer 
 
     const attempts = claimed.attempts + 1;
     try {
-      await mailer.send({ to: claimed.to, subject: claimed.subject, text: claimed.text });
+      const attachments = (claimed.attachments ?? []).map((file) => ({
+        filename: file.filename,
+        contentType: file.contentType,
+        content: file.content,
+      }));
+      await mailer.send({
+        to: claimed.to,
+        subject: claimed.subject,
+        text: claimed.text,
+        ...(attachments.length > 0 && { attachments }),
+      });
       await NotificationModel.updateOne(
         { _id: id },
         { deliveryStatus: 'sent', attempts, sentAt: new Date(), lastError: null, claimedAt: null },
@@ -96,7 +107,7 @@ export function createNotifier(deps: { env: Env; logger: Logger; mailer: Mailer 
   }
 
   return {
-    async notify({ to, userId, templateKey, data, language = 'en' }) {
+    async notify({ to, userId, templateKey, data, language = 'en', attachments = [] }) {
       const template = await loadTemplate(templateKey);
       const { subject, text } = renderTemplate(
         template,
@@ -109,6 +120,7 @@ export function createNotifier(deps: { env: Env; logger: Logger; mailer: Mailer 
         to,
         subject,
         text,
+        attachments,
       });
       track(
         deliver(notification._id).catch((error: unknown) => {

@@ -8,6 +8,7 @@ import {
 } from '@casebridge/shared';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/content/PageHeader';
 import { Pagination } from '@/components/data/Pagination';
@@ -83,6 +84,9 @@ function Detail({ enquiry }: { enquiry: Enquiry }) {
       <p className="type-body whitespace-pre-line wrap-anywhere" dir="auto">
         {enquiry.message}
       </p>
+      <Button asChild variant="outline" className="self-start">
+        <Link to={`/app/intakes/new?enquiry=${enquiry.id}`}>{t('intakes.start')}</Link>
+      </Button>
       {mayUpdate ? (
         <Field>
           <FieldLabel htmlFor={statusId}>{t('users.columns.status')}</FieldLabel>

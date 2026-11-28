@@ -17,6 +17,8 @@ export const PERMISSIONS = {
   'notifications.read': SIGNED_IN,
 
   'consultations.read': SIGNED_IN,
+  // Cancelling for the firm. Lawyers: only their own bookings.
+  'consultations.manage': CASE_TEAM,
   'availability.manage': CASE_TEAM,
 
   'enquiries.read': CASE_TEAM,

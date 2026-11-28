@@ -15,19 +15,19 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Spinner } from '@/components/ui/spinner';
 import { FIRM } from '@/config/firm';
 import { legalServiceData, useJsonLd, usePageMeta } from '@/lib/seo';
-import { useLawyer, useSendEnquiry } from '../api/content';
+import { useSendEnquiry } from '../api/content';
 import { PageHeader } from '@/components/content/PageHeader';
 
 const FIELDS = ['type', 'name', 'email', 'phone', 'message'] as const;
 
-function EnquiryForm({ type, message }: { type: EnquiryType | ''; message: string }) {
+function EnquiryForm({ type }: { type: EnquiryType | '' }) {
   const { t } = useTranslation();
   const errorText = useErrorText();
   const send = useSendEnquiry();
   const typeId = useId();
   const form = useForm({
     resolver: zodResolver(createEnquirySchema),
-    defaultValues: { type: type as EnquiryType, name: '', email: '', phone: '', message },
+    defaultValues: { type: type as EnquiryType, name: '', email: '', phone: '', message: '' },
   });
   const { errors } = form.formState;
 
@@ -133,22 +133,16 @@ function EnquiryForm({ type, message }: { type: EnquiryType | ''; message: strin
 export function ContactPage() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
-  const lawyerSlug = params.get('lawyer') ?? '';
   const requested = params.get('type') ?? '';
   const type = (ENQUIRY_TYPES as readonly string[]).includes(requested)
     ? (requested as EnquiryType)
     : '';
-  const lawyer = useLawyer(lawyerSlug, lawyerSlug !== '');
 
   usePageMeta({
     title: t('public.contact.title'),
     description: t('public.contact.metaDescription', { firm: FIRM.name, city: FIRM.city }),
   });
   useJsonLd(legalServiceData([]));
-
-  // The form starts with the lawyer's name filled in, so wait for it if one was asked for.
-  const ready = lawyerSlug === '' || !lawyer.isPending;
-  const message = lawyer.data ? t('public.contact.bookingMessage', { name: lawyer.data.name }) : '';
 
   return (
     <div className="flex flex-col gap-8">
@@ -160,19 +154,7 @@ export function ContactPage() {
           </a>
         </p>
       </PageHeader>
-      {lawyerSlug && (
-        <Alert variant="info" className="max-w-prose">
-          <AlertDescription>{t('public.contact.bookingNote')}</AlertDescription>
-        </Alert>
-      )}
-      {ready ? (
-        <EnquiryForm type={type} message={message} />
-      ) : (
-        <p role="status" className="flex items-center gap-2 text-muted-foreground">
-          <Spinner />
-          {t('public.contact.preparing')}
-        </p>
-      )}
+      <EnquiryForm type={type} />
     </div>
   );
 }

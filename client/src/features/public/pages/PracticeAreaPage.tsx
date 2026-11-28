@@ -25,9 +25,16 @@ function AreaContent({ area }: { area: PublicPracticeArea }) {
       <div className="flex flex-col items-start gap-6">
         <PageHeader title={name} />
         <Prose text={area.description} />
-        <Button asChild size="lg">
-          <Link to={type ? `/contact?type=${type}` : '/contact'}>{t('public.contactOffice')}</Link>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link to={`/book?area=${area.slug}`}>{t('public.bookConsultation')}</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link to={type ? `/contact?type=${type}` : '/contact'}>
+              {t('public.contactOffice')}
+            </Link>
+          </Button>
+        </div>
       </div>
       <section aria-labelledby="area-lawyers" className="flex flex-col gap-4">
         <h2 id="area-lawyers" className="type-heading">

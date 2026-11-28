@@ -6,12 +6,17 @@ import {
 } from '@casebridge/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, useState } from 'react';
-import { useController, useForm, type FieldError as FormError } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { QueryState } from '@/components/data/QueryState';
 import { ApiErrorAlert } from '@/components/form/ApiErrorAlert';
-import { applyApiFieldErrors, hasFieldErrors, useErrorText } from '@/components/form/errors';
+import {
+  applyApiFieldErrors,
+  firstError,
+  hasFieldErrors,
+  useErrorText,
+} from '@/components/form/errors';
 import { FormField } from '@/components/form/FormField';
 import { TextareaField } from '@/components/form/TextareaField';
 import { Button } from '@/components/ui/button';
@@ -49,12 +54,6 @@ const valuesOf = (profile?: AdminLawyerProfile) => ({
   education: (profile?.education.join('\n') ?? '') as unknown,
   languages: (profile?.languages.join('\n') ?? '') as unknown,
 });
-
-/** The first message for a list field, whether it is about the list or one of its lines. */
-function listError(error: unknown): FormError | undefined {
-  if (Array.isArray(error)) return (error as (FormError | undefined)[]).find(Boolean);
-  return error as FormError | undefined;
-}
 
 interface FormProps {
   profile?: AdminLawyerProfile;
@@ -157,7 +156,7 @@ function ProfileForm({ profile, accounts, areas, onDone }: FormProps) {
           description={t('content.lawyers.onePerLine')}
           rows={3}
           dir="auto"
-          error={listError(errors.courts)}
+          error={firstError(errors.courts)}
           {...form.register('courts')}
         />
         <TextareaField
@@ -165,7 +164,7 @@ function ProfileForm({ profile, accounts, areas, onDone }: FormProps) {
           description={t('content.lawyers.onePerLine')}
           rows={3}
           dir="auto"
-          error={listError(errors.education)}
+          error={firstError(errors.education)}
           {...form.register('education')}
         />
         <TextareaField
@@ -173,7 +172,7 @@ function ProfileForm({ profile, accounts, areas, onDone }: FormProps) {
           description={t('content.lawyers.onePerLine')}
           rows={3}
           dir="auto"
-          error={listError(errors.languages)}
+          error={firstError(errors.languages)}
           {...form.register('languages')}
         />
         <TextareaField

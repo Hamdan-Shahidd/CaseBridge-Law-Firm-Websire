@@ -18,7 +18,19 @@ export const VALIDATION = {
   slugRequired: 'validation.slugRequired',
   tooMany: 'validation.tooMany',
   messageTooShort: 'validation.messageTooShort',
+  timeStep: 'validation.timeStep',
+  timeOrder: 'validation.timeOrder',
+  rangeOverlap: 'validation.rangeOverlap',
+  breakOutsideHours: 'validation.breakOutsideHours',
+  date: 'validation.date',
+  httpsUrl: 'validation.httpsUrl',
 } as const;
+
+/** A phone number as people write it: digits, spaces and an optional leading +. */
+export const phoneNumberSchema = z
+  .string()
+  .trim()
+  .regex(/^\+?[0-9 ()-]{7,20}$/, { message: VALIDATION.phone });
 
 /** A MongoDB ObjectId as a 24-character hex string. */
 export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i);
