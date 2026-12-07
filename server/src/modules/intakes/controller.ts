@@ -21,8 +21,9 @@ export function createIntakeController(intakes: IntakeService, openCase: OpenCas
       send(res, { intake: result.intake }, result.created ? 201 : 200);
     }) satisfies RequestHandler,
 
-    list: (async (_req, res) => {
-      send(res, await intakes.list(validated<ListIntakesQuery>(res.locals, 'query')));
+    list: (async (req, res) => {
+      const query = validated<ListIntakesQuery>(res.locals, 'query');
+      send(res, await intakes.list(query, intakeActor(req, res)));
     }) satisfies RequestHandler,
 
     lawyers: (async (_req, res) => {
@@ -30,7 +31,7 @@ export function createIntakeController(intakes: IntakeService, openCase: OpenCas
     }) satisfies RequestHandler,
 
     get: (async (req, res) => {
-      send(res, { intake: await intakes.get(idOf(res), actorOf(req, res)) });
+      send(res, { intake: await intakes.get(idOf(res), intakeActor(req, res)) });
     }) satisfies RequestHandler,
 
     update: (async (req, res) => {

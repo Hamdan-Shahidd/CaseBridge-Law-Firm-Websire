@@ -3,10 +3,13 @@
  * every item is claimed with an atomic update before anything is done for it.
  */
 import mongoose from 'mongoose';
+import type { Logger } from 'pino';
 import type { Env } from '../config/env.js';
 import { lawyerOfBooking } from '../modules/bookings/lawyer.js';
 import { ConsultationModel } from '../modules/bookings/model.js';
 import { createBookingNotices } from '../modules/bookings/notices.js';
+import { sendHearingReminders } from '../modules/hearings/reminders.js';
+import { expireDuePayments } from '../modules/payments/expiry.js';
 import type { Notifier } from '../modules/notify/notifier.js';
 
 /** The most reminders one run sends; the next run takes the rest. */
@@ -14,17 +17,21 @@ const BATCH_SIZE = 200;
 
 export interface JobsResult {
   expiredHolds: number;
+  expiredPayments: number;
   reminders: number;
+  hearingReminders: number;
 }
 
 export async function runDueJobs(
-  deps: { env: Env; notifier: Notifier },
+  deps: { env: Env; notifier: Notifier; logger: Logger },
   now = new Date(),
 ): Promise<JobsResult> {
   const expired = await ConsultationModel.updateMany(
     { status: 'held', holdExpiresAt: mongoose.trusted({ $lte: now }) },
     { status: 'expired' },
   );
+
+  const expiredPayments = await expireDuePayments(now);
 
   const notices = createBookingNotices(deps);
   let reminders = 0;
@@ -51,5 +58,7 @@ export async function runDueJobs(
     reminders += 1;
   }
 
-  return { expiredHolds: expired.modifiedCount, reminders };
+  const hearingReminders = await sendHearingReminders(deps, now);
+
+  return { expiredHolds: expired.modifiedCount, expiredPayments, reminders, hearingReminders };
 }

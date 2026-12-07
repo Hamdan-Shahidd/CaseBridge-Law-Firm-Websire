@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Writable } from 'node:stream';
 import { pino } from 'pino';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -54,12 +55,12 @@ describe('notify', () => {
     expect(record).toMatchObject({ deliveryStatus: 'sent', attempts: 1 });
   });
 
-  it('retries a failed send 3 times in all, then marks it failed and logs each failure', async () => {
+  it('retries a failed send 3 times, then marks it failed and logs each failure', async () => {
     const clock = useFakeClock();
     const mailer = createFakeMailer();
     const { logger, lines } = capturingLogger();
     const notifier = createNotifier({ env, logger, mailer });
-    mailer.failNext(3);
+    mailer.failNext(4);
 
     await notifier.notify(passwordChanged);
     await notifier.idle();
@@ -73,16 +74,18 @@ describe('notify', () => {
     expect(await notifier.processOutbox()).toBe(1);
     clock.advance(5 * MINUTE + 1000);
     expect(await notifier.processOutbox()).toBe(1);
+    clock.advance(30 * MINUTE + 1000);
+    expect(await notifier.processOutbox()).toBe(1);
     clock.advance(60 * MINUTE);
     expect(await notifier.processOutbox()).toBe(0);
 
     expect(mailer.sent).toHaveLength(0);
     expect(await NotificationModel.findOne().lean()).toMatchObject({
       deliveryStatus: 'failed',
-      attempts: 3,
+      attempts: 4,
     });
     const failures = lines.filter((line) => line.msg === 'Email send failed');
-    expect(failures).toHaveLength(3);
+    expect(failures).toHaveLength(4);
     expect(JSON.stringify(lines)).not.toContain('zara@example.test');
   });
 
@@ -149,5 +152,50 @@ describe('attachments', () => {
 
     expect(mailer.sent).toHaveLength(1);
     expect(mailer.sent[0]?.attachments).toEqual(attachments);
+  });
+});
+
+describe('queue and flush', () => {
+  const setUp = () => {
+    const mailer = createFakeMailer();
+    return { mailer, notifier: createNotifier({ env, logger: pino({ level: 'silent' }), mailer }) };
+  };
+
+  it('leaves no email behind when the transaction is rolled back', async () => {
+    const { mailer, notifier } = setUp();
+
+    await expect(
+      mongoose.connection.transaction(async (session) => {
+        await notifier.queue(passwordChanged, session);
+        throw new Error('the change failed');
+      }),
+    ).rejects.toThrow('the change failed');
+    await notifier.processOutbox();
+
+    expect(await NotificationModel.countDocuments()).toBe(0);
+    expect(mailer.sent).toHaveLength(0);
+  });
+
+  it('sends nothing until flushed, then sends once', async () => {
+    const { mailer, notifier } = setUp();
+
+    const id = await mongoose.connection.transaction((session) =>
+      notifier.queue(passwordChanged, session),
+    );
+    expect(mailer.sent).toHaveLength(0);
+    notifier.flush([id]);
+    notifier.flush([id]);
+    await notifier.idle();
+
+    expect(mailer.sent).toHaveLength(1);
+  });
+
+  it('is sent by the worker if the process died before flushing', async () => {
+    const { mailer, notifier } = setUp();
+
+    await mongoose.connection.transaction((session) => notifier.queue(passwordChanged, session));
+    await notifier.processOutbox();
+
+    expect(mailer.sent).toHaveLength(1);
   });
 });

@@ -235,3 +235,17 @@ describe('creating an account while booking', () => {
     expect(String(stored?.userId)).toBe(String(client._id));
   });
 });
+
+describe('booking in Urdu', () => {
+  it('emails a visitor in the language they booked in', async () => {
+    const { held, confirm } = await heldSlot({ name: 'Ayesha Sample' });
+
+    await confirm({ language: 'ur' }).expect(200);
+    await notifier.idle();
+
+    const [mail] = mailTo(VISITOR.email);
+    expect(mail?.subject).toContain('آپ کی مشاورت');
+    expect(mail?.text).toContain('پاکستانی وقت');
+    expect((await ConsultationModel.findById(held.booking.id).lean())?.language).toBe('ur');
+  });
+});

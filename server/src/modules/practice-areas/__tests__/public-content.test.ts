@@ -14,6 +14,7 @@ import { createTestApp } from '../../../test/helpers.js';
 import { ArticleModel } from '../../articles/model.js';
 import { AvailabilityModel } from '../../availability/model.js';
 import { excerptOf } from '../../articles/dto.js';
+import { FaqModel } from '../../faqs/model.js';
 import { LawyerProfileModel } from '../../lawyers/model.js';
 import { UserModel } from '../../users/model.js';
 import { PracticeAreaModel } from '../model.js';
@@ -29,13 +30,14 @@ beforeEach(async () => {
 });
 
 describe('seedContent', () => {
-  it('adds 3 areas, 4 lawyers and 3 articles, and nothing the second time', async () => {
+  it('adds the sample content once, and nothing the second time', async () => {
     await PracticeAreaModel.deleteMany({});
     await LawyerProfileModel.deleteMany({});
     await ArticleModel.deleteMany({});
+    await FaqModel.deleteMany({});
 
-    expect(await seedContent()).toEqual({ areas: 3, lawyers: 4, articles: 3 });
-    expect(await seedContent()).toEqual({ areas: 0, lawyers: 0, articles: 0 });
+    expect(await seedContent()).toEqual({ areas: 3, lawyers: 4, articles: 3, faqs: 3 });
+    expect(await seedContent()).toEqual({ areas: 0, lawyers: 0, articles: 0, faqs: 0 });
     expect(await AvailabilityModel.countDocuments()).toBe(4);
   });
 

@@ -23,10 +23,12 @@ npm run dev                  # shared watcher, API :4000, web :5173
 npm run lint                 # ESLint + Prettier check
 npm run typecheck
 npm test                     # server and client
+npm run test:e2e             # 9 Playwright journeys; needs docker compose up -d, uv and Chrome
 npm run build
 npm run format               # Prettier on everything
 npm run seed:admin -w @casebridge/server -- --name "Full Name" --email you@example.com
 npm run seed:content -w @casebridge/server   # sample practice areas, lawyers, working hours, articles
+npm run seed:demo -w @casebridge/server      # a demo firm: 20 clients, 15 cases (see docs/DEMO.md)
 ```
 
 One workspace or one test file:
@@ -36,13 +38,15 @@ npm test -w @casebridge/server -- src/config/__tests__/env.test.ts
 npm test -w @casebridge/client
 ```
 
-AI service:
+AI service (needed for the website chat and drafting):
 
 ```bash
 uv run --directory ai-service uvicorn app.main:app --reload --port 8000
 cd ai-service && uv run pytest
 cd ai-service && uv run ruff check . && uv run ruff format --check . && uv run pyright
 ```
+
+To switch chat and drafting on locally, set `AI_SERVICE_URL=http://localhost:8000` and the two tokens in `server/.env`, the same two tokens in `ai-service/.env`, and run the AI service beside `npm run dev`. `LLM_PROVIDER=fake` (the default) needs no key.
 
 First run: copy `.env.example` to `.env` in `server/`, `client/` and `ai-service/`, set `JWT_ACCESS_SECRET` in `server/.env`, then create the first Admin with `seed:admin` and open the invite link from Mailpit. The first server test run downloads a MongoDB binary (about 780 MB) into `node_modules/.cache`.
 
@@ -74,10 +78,14 @@ First run: copy `.env.example` to `.env` in `server/`, `client/` and `ai-service
 - The design system (tokens, components, every state, light/dark/right-to-left) is at `/styleguide` in development. Text contrast is enforced by a test, so token changes must keep WCAG AA.
 - Who may call a route is declared in the route table (`server/src/http/routes.ts`) and `PERMISSIONS` in shared; a test calls every route as every role.
 - Requests that change data must carry a trusted `Origin` header. Tests use `browser(app)` from `server/src/test/helpers.ts`.
-- Server tests run in Vitest's `threads` pool; the default process pool crashes at random on Windows.
+- Server tests run in Vitest's `threads` pool; the default process pool crashes at random on Windows. The full run still often exits with 0xC0000409 (npm code 3221226505): a worker dies as it starts, whatever the file. Running files one at a time has been reliable, at about 5 minutes: `npm test -w @casebridge/server -- --no-file-parallelism`.
 - Locally the API port is `API_PORT`; hosts set `PORT`.
 - TypeScript stays on 6.0 until typescript-eslint supports 7.
 - The AI service tests use `httpx2`, not `httpx`.
+- The AI service reads real environment variables over `.env`; its tests clear them so a developer's own keys never change a result.
+- Express form schemas are also what the client sends after parsing, so an optional field they turn into `null` must accept `null` back.
+- Money is whole paisa (`shared/src/money.ts`). Payment code stays in `server/src/modules/payments/`; the Safepay webhook is mounted before the JSON parser because its signature covers the raw bytes.
+- Playwright journeys are in `e2e/`. Their seed empties its database, and refuses one whose name does not end in `_e2e`.
 - A hook runs ESLint `--fix` and Prettier on each file changed with the Edit or Write tools. After changing files through a shell command, run `npm run format` and `npm run lint`. The hook does not cover Python; use ruff.
 
 ## Project skills

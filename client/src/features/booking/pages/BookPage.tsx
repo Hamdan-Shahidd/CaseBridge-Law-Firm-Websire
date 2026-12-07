@@ -1,9 +1,13 @@
+import { currentLanguage } from '@/i18n/language';
 import {
   bookingDetailsSchema,
   BOOKING_ERRORS,
+  formatRupees,
   HOLD_MINUTES,
+  PAYMENT_ERRORS,
   type BookingDetailsInput,
   type ConsultationMode,
+  type PaymentTerms,
   type PublicBooking,
 } from '@casebridge/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,14 +22,16 @@ import { ApiErrorAlert } from '@/components/form/ApiErrorAlert';
 import { applyApiFieldErrors, hasFieldErrors } from '@/components/form/errors';
 import { FormField } from '@/components/form/FormField';
 import { TextareaField } from '@/components/form/TextareaField';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { useAuth } from '@/features/auth/auth-context';
+import { useBookingCheckout, usePaymentTerms } from '@/features/payments/api/payments';
 import { useLawyer } from '@/features/public/api/content';
 import { ApiError } from '@/lib/api';
+import { browser } from '@/lib/browser';
 import { formatDay, formatTime } from '@/lib/dates';
 import { usePageMeta } from '@/lib/seo';
 import { useConfirmBooking, useHoldSlot, useReleaseHold, useSlots } from '../api/booking';
@@ -61,6 +67,23 @@ const noticeFor = (error: unknown): Notice => {
   if (error.code === BOOKING_ERRORS.holdExpired) return 'holdExpired';
   return null;
 };
+
+/** What is payable to confirm, said plainly before the button that starts it. */
+function Fee({ terms }: { terms: PaymentTerms }) {
+  const { t } = useTranslation();
+  const { booking, demo } = terms;
+  const words = { amount: formatRupees(booking.amountDue), fee: formatRupees(booking.fee) };
+  return (
+    <Alert variant="info" role="note">
+      <AlertTitle>{t('booking.feeTitle')}</AlertTitle>
+      <AlertDescription>
+        <p>{t(booking.charge === 'deposit' ? 'booking.feeDeposit' : 'booking.feeFull', words)}</p>
+        <p>{t('booking.feeRefund')}</p>
+        {demo && <p>{t('payments.demoNote')}</p>}
+      </AlertDescription>
+    </Alert>
+  );
+}
 
 /** The step's heading. It takes the focus when the step changes, so nobody is left behind. */
 function StepHeading({ step, moved }: { step: Step; moved: boolean }) {
@@ -264,6 +287,8 @@ export function BookPage() {
   const holdSlot = useHoldSlot();
   const release = useReleaseHold();
   const confirm = useConfirmBooking();
+  const terms = usePaymentTerms();
+  const checkout = useBookingCheckout();
   const form = useForm({
     resolver: zodResolver(bookingDetailsSchema),
     defaultValues: {
@@ -285,6 +310,7 @@ export function BookPage() {
     if (hold) release.mutate({ id: hold.id, holdToken: hold.holdToken });
     setHold(null);
     confirm.reset();
+    checkout.reset();
   };
 
   const expire = useCallback(() => {
@@ -316,39 +342,59 @@ export function BookPage() {
     );
   };
 
+  const due = terms.data?.booking.required ? terms.data : null;
+  // Stays busy while the payment page opens, so a second tap cannot start a second payment.
+  const busy = confirm.isPending || checkout.isPending || checkout.isSuccess;
+
+  /** A time that is gone sends the visitor back to choose; a refused detail to the form. */
+  const refused = (error: unknown) => {
+    // A hold that no longer exists is gone for the same practical reason.
+    const why =
+      error instanceof ApiError && error.status === 404 ? 'holdExpired' : noticeFor(error);
+    if (why) {
+      setHold(null);
+      setNotice(why);
+      goTo('time');
+    } else if (applyApiFieldErrors(error, form.setError, ['name', 'email', 'phone', 'summary'])) {
+      goTo('details');
+    }
+  };
+
   const book = () => {
     if (!hold) return;
     const details: BookingDetailsInput = form.getValues();
-    confirm.mutate(
-      { ...details, id: hold.id, holdToken: hold.holdToken },
-      {
-        onSuccess: () => {
-          setHold(null);
-          goTo('done');
-        },
-        onError: (error) => {
-          // A hold that no longer exists is gone for the same practical reason.
-          const why =
-            error instanceof ApiError && error.status === 404 ? 'holdExpired' : noticeFor(error);
-          if (why) {
-            setHold(null);
-            setNotice(why);
-            goTo('time');
-          } else if (
-            applyApiFieldErrors(error, form.setError, ['name', 'email', 'phone', 'summary'])
-          ) {
-            goTo('details');
-          }
-        },
+    const request = {
+      ...details,
+      language: currentLanguage(),
+      id: hold.id,
+      holdToken: hold.holdToken,
+    };
+    if (due) {
+      // The booking is confirmed once the payment is: the visitor leaves to make it.
+      checkout.mutate(request, {
+        onSuccess: ({ redirectUrl }) => browser.loadPage(redirectUrl),
+        onError: refused,
+      });
+      return;
+    }
+    confirm.mutate(request, {
+      onSuccess: () => {
+        setHold(null);
+        goTo('done');
       },
-    );
+      onError: (error) => {
+        // The Admin added a fee while this page was open: show it.
+        if (error instanceof ApiError && error.code === PAYMENT_ERRORS.required) {
+          void terms.refetch();
+        }
+        refused(error);
+      },
+    });
   };
 
   const holdError = holdSlot.error && !noticeFor(holdSlot.error) ? holdSlot.error : null;
-  const confirmError =
-    confirm.error && !noticeFor(confirm.error) && !hasFieldErrors(confirm.error)
-      ? confirm.error
-      : null;
+  const failure = confirm.error ?? checkout.error;
+  const confirmError = failure && !noticeFor(failure) && !hasFieldErrors(failure) ? failure : null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -421,7 +467,7 @@ export function BookPage() {
             </p>
             <Button
               variant="outline"
-              disabled={confirm.isPending}
+              disabled={busy}
               onClick={() => {
                 dropHold();
                 setPrevious((value) => ({ ...value, start: null }));
@@ -452,18 +498,25 @@ export function BookPage() {
             mode={hold.mode}
             visitor={form.getValues()}
           />
+          {due && <Fee terms={due} />}
           <p className="type-small text-muted-foreground">{t('booking.changeRule')}</p>
+          {terms.isError && (
+            <p role="status" className="type-small">
+              {t('booking.termsFailed')}
+            </p>
+          )}
           <div className="flex flex-wrap gap-3">
-            <Button size="lg" disabled={confirm.isPending} onClick={book}>
-              {confirm.isPending && <Spinner />}
-              {confirm.isPending ? t('booking.confirming') : t('booking.confirm')}
+            <Button size="lg" disabled={busy || terms.isPending} onClick={book}>
+              {busy && <Spinner />}
+              {due
+                ? busy
+                  ? t('booking.startingPayment')
+                  : t('booking.payAndBook', { amount: formatRupees(due.booking.amountDue) })
+                : busy
+                  ? t('booking.confirming')
+                  : t('booking.confirm')}
             </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              disabled={confirm.isPending}
-              onClick={() => goTo('details')}
-            >
+            <Button size="lg" variant="outline" disabled={busy} onClick={() => goTo('details')}>
               {t('booking.editDetails')}
             </Button>
           </div>

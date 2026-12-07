@@ -1,0 +1,16 @@
+## Affidavit
+In the matter of {{ case_title }}, Case No. {{ case_number }}, before {{ court }}.
+
+## Deponent
+I, {{ client_name }}, of {{ client_address }}, do solemnly affirm and declare as follows:
+
+## Statements
+{% for statement in free.statements %}{{ loop.index }}. {{ statement }}
+
+{% endfor %}
+
+## Verification
+Verified on oath at [to be confirmed] on {{ today }} that the contents of this affidavit are true and correct to the best of my knowledge and belief, and nothing has been concealed.
+
+## Deponent's signature
+{{ client_name }}

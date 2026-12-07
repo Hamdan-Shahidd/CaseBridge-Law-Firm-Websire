@@ -1,10 +1,40 @@
-import { fileURLToPath, URL } from 'node:url';
+﻿import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+/** The Latin files of Inter (every page) and Fraunces (every heading). Urdu loads on use. */
+const FIRST_FONTS = [
+  /inter-latin-wght-normal-[\w-]+\.woff2$/,
+  /fraunces-latin-opsz-normal-[\w-]+\.woff2$/,
+];
+
+/**
+ * Asks for the body font along with the page. Otherwise it is requested only once text is on
+ * screen, and the text then changes size and pushes the page down.
+ */
+function preloadFonts(): Plugin {
+  return {
+    name: 'casebridge:preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, { bundle }) {
+        const names = Object.keys(bundle ?? {});
+        return FIRST_FONTS.map((pattern) => {
+          const file = names.find((name) => pattern.test(name));
+          // Renaming a font would silently bring the jump back, so the build stops instead.
+          if (!file) throw new Error(`No font to preload matches ${String(pattern)}.`);
+          const attrs = { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${file}` };
+          return { tag: 'link', attrs: { ...attrs, crossorigin: true }, injectTo: 'head' as const };
+        });
+      },
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), preloadFonts()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

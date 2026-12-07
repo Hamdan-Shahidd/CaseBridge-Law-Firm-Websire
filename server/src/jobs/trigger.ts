@@ -4,6 +4,7 @@
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from 'express';
+import type { Logger } from 'pino';
 import type { Env } from '../config/env.js';
 import { send } from '../http/respond.js';
 import { AppError } from '../middleware/errors.js';
@@ -12,7 +13,11 @@ import { runDueJobs } from './run-due-jobs.js';
 
 const digest = (value: string) => createHash('sha256').update(value).digest();
 
-export function createJobsTrigger(deps: { env: Env; notifier: Notifier }): RequestHandler {
+export function createJobsTrigger(deps: {
+  env: Env;
+  notifier: Notifier;
+  logger: Logger;
+}): RequestHandler {
   return async (req, res) => {
     const secret = deps.env.JOBS_SECRET;
     if (!secret) throw new AppError(404, 'NOT_FOUND', 'Not found.');

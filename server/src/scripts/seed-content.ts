@@ -1,14 +1,32 @@
 /**
- * Sample public-site content: 3 practice areas, 4 lawyers with working hours and 3 articles. Everything is made up
- * and labelled as sample data. Safe to run again: it only adds what is missing and never changes
+ * Sample public-site content: 3 practice areas, 4 lawyers with working hours, 3 articles and 3
+ * chat questions. Everything is made up and labelled as sample data. Safe to run again: it only adds what is missing and never changes
  * anything an Admin has edited.
  */
 import type { Types } from 'mongoose';
 import { ArticleModel } from '../modules/articles/model.js';
 import { AvailabilityModel } from '../modules/availability/model.js';
+import { FaqModel } from '../modules/faqs/model.js';
 import { LawyerProfileModel } from '../modules/lawyers/model.js';
 import { PracticeAreaModel } from '../modules/practice-areas/model.js';
 import { UserModel } from '../modules/users/model.js';
+
+/** Made-up answers for the website assistant. An Admin replaces them with the firm's own. */
+const FAQS = [
+  {
+    question: 'How much is a consultation fee?',
+    answer: 'Sample answer: a 30 minute consultation costs Rs 5,000, paid at the office.',
+  },
+  {
+    question: 'What are your office hours?',
+    answer: 'Sample answer: the office is open Monday to Friday, 09:00 to 17:00.',
+  },
+  {
+    question: 'What documents should I bring to a consultation?',
+    answer:
+      'Sample answer: bring your CNIC and any papers, notices or court orders about the matter.',
+  },
+];
 
 const AREAS = [
   {
@@ -149,8 +167,9 @@ export async function seedContent(): Promise<{
   areas: number;
   lawyers: number;
   articles: number;
+  faqs: number;
 }> {
-  const added = { areas: 0, lawyers: 0, articles: 0 };
+  const added = { areas: 0, lawyers: 0, articles: 0, faqs: 0 };
 
   for (const area of AREAS) {
     if (await PracticeAreaModel.exists({ slug: area.slug })) continue;
@@ -192,6 +211,12 @@ export async function seedContent(): Promise<{
     if (await ArticleModel.exists({ slug: article.slug })) continue;
     await ArticleModel.create({ ...article, status: 'published' });
     added.articles += 1;
+  }
+
+  for (const [position, faq] of FAQS.entries()) {
+    if (await FaqModel.exists({ question: faq.question })) continue;
+    await FaqModel.create({ ...faq, order: position + 1 });
+    added.faqs += 1;
   }
 
   return added;

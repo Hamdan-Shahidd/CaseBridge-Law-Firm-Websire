@@ -1,3 +1,4 @@
+import { can } from '@casebridge/shared';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '@/features/auth/auth-context';
@@ -18,6 +19,15 @@ export function AppLayout() {
         <NavLink to="/app" end className={linkClass}>
           {t('nav.dashboard')}
         </NavLink>
+        <NavLink to="/app/cases" className={linkClass}>
+          {t('nav.cases')}
+        </NavLink>
+        <NavLink to="/app/tasks" className={linkClass}>
+          {t('nav.tasks')}
+        </NavLink>
+        <NavLink to="/app/calendar" className={linkClass}>
+          {t('nav.calendar')}
+        </NavLink>
         <NavLink to="/app/consultations" className={linkClass}>
           {t('nav.consultations')}
         </NavLink>
@@ -27,6 +37,26 @@ export function AppLayout() {
         <NavLink to="/app/enquiries" className={linkClass}>
           {t('nav.enquiries')}
         </NavLink>
+        {auth.status === 'authenticated' && can(auth.user.role, 'chats.read') && (
+          <NavLink to="/app/chats" className={linkClass}>
+            {t('nav.chats')}
+          </NavLink>
+        )}
+        {auth.status === 'authenticated' && can(auth.user.role, 'billing.read') && (
+          <NavLink to="/app/billing" className={linkClass}>
+            {t('nav.billing')}
+          </NavLink>
+        )}
+        {auth.status === 'authenticated' && can(auth.user.role, 'payments.read') && (
+          <NavLink to="/app/payments" className={linkClass}>
+            {t('nav.payments')}
+          </NavLink>
+        )}
+        {auth.status === 'authenticated' && can(auth.user.role, 'reports.read') && (
+          <NavLink to="/app/reports" className={linkClass}>
+            {t('nav.reports')}
+          </NavLink>
+        )}
         <NavLink to="/app/intakes" className={linkClass}>
           {t('nav.intakes')}
         </NavLink>
@@ -34,17 +64,9 @@ export function AppLayout() {
           {t('nav.articles')}
         </NavLink>
         {isAdmin && (
-          <>
-            <NavLink to="/app/admin/practice-areas" className={linkClass}>
-              {t('nav.practiceAreas')}
-            </NavLink>
-            <NavLink to="/app/admin/lawyers" className={linkClass}>
-              {t('nav.lawyerProfiles')}
-            </NavLink>
-            <NavLink to="/app/admin/users" className={linkClass}>
-              {t('nav.users')}
-            </NavLink>
-          </>
+          <NavLink to="/app/admin" className={linkClass}>
+            {t('nav.admin')}
+          </NavLink>
         )}
       </nav>
       <Outlet />

@@ -13,10 +13,11 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
-import { FIRM } from '@/config/firm';
+import { useFirm } from '@/features/settings/api/settings';
 import { legalServiceData, useJsonLd, usePageMeta } from '@/lib/seo';
 import { useSendEnquiry } from '../api/content';
-import { PageHeader } from '@/components/content/PageHeader';
+import { OfficeDetails } from '../components/OfficeDetails';
+import { PublicHeader } from '../components/PublicHeader';
 
 const FIELDS = ['type', 'name', 'email', 'phone', 'message'] as const;
 
@@ -131,6 +132,7 @@ function EnquiryForm({ type }: { type: EnquiryType | '' }) {
 }
 
 export function ContactPage() {
+  const firm = useFirm();
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const requested = params.get('type') ?? '';
@@ -140,20 +142,15 @@ export function ContactPage() {
 
   usePageMeta({
     title: t('public.contact.title'),
-    description: t('public.contact.metaDescription', { firm: FIRM.name, city: FIRM.city }),
+    description: t('public.contact.metaDescription', { firm: firm.name, city: firm.city }),
   });
-  useJsonLd(legalServiceData([]));
+  useJsonLd(legalServiceData(firm, []));
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={t('public.contact.title')} lead={t('public.contact.lead')}>
-        <p className="type-body">
-          {t('public.contact.officeLine', { city: FIRM.city })}{' '}
-          <a href={`mailto:${FIRM.email}`} className="text-primary underline underline-offset-4">
-            <bdi>{FIRM.email}</bdi>
-          </a>
-        </p>
-      </PageHeader>
+      <PublicHeader title={t('public.contact.title')} lead={t('public.contact.lead')}>
+        <OfficeDetails />
+      </PublicHeader>
       <EnquiryForm type={type} />
     </div>
   );

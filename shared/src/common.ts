@@ -19,11 +19,18 @@ export const VALIDATION = {
   tooMany: 'validation.tooMany',
   messageTooShort: 'validation.messageTooShort',
   timeStep: 'validation.timeStep',
+  time: 'validation.time',
   timeOrder: 'validation.timeOrder',
   rangeOverlap: 'validation.rangeOverlap',
   breakOutsideHours: 'validation.breakOutsideHours',
   date: 'validation.date',
   httpsUrl: 'validation.httpsUrl',
+  oneLine: 'validation.oneLine',
+  templateSyntax: 'validation.templateSyntax',
+  templateWord: 'validation.templateWord',
+  templateRequired: 'validation.templateRequired',
+  amount: 'validation.amount',
+  minutes: 'validation.minutes',
 } as const;
 
 /** A phone number as people write it: digits, spaces and an optional leading +. */

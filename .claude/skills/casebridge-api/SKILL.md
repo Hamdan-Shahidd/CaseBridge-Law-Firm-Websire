@@ -76,9 +76,15 @@ Check twice: the permission on the route, then the record in the service. A role
 - Put the scope into the query itself, so list endpoints cannot return rows outside it.
 - A logged-in user reaching a record or route they may not use gets 403, as the spec's checks require.
 - Documents, hearings, messages and tasks inherit the access of their case.
-- `/portal` routes return client-safe DTOs only: no internal notes, and only `visibility=client` documents.
+- `/portal` routes return client-safe DTOs only: no internal notes, and only `visibility=client` documents. A client also sees the checklist items asked of them, with the names of the files they sent, and the case’s message thread (`/cases/:id/messages`, shared with the firm).
 - A role change, deactivation or password reset increments `sessionVersion` and calls `revokeAllSessions()`.
-- `/internal/*` routes accept only the AI service's token, never a user session **(slice 26)**.
+- `/internal/*` routes accept only the AI service's token, never a user session (`middleware/service-token.ts`).
+
+For anything belonging to a case, call `loadCase(id, actor, { write })` and filter lists with `caseScope(actor)` from `modules/cases/access.ts`; do not write the rules again. Add each new `:id` route to `cases/__tests__/access.test.ts`, which fails until it is listed.
+
+## Files
+
+Documents go through `lib/storage` (local disk, or S3 for Backblaze B2), only from the documents service and only after the access check. Never send a storage key to a client: give out `signedDownload` links, and write the audit entry before returning one. Uploads run `receiveFile` before `validate`, and `inspect` decides the type from the file's bytes.
 
 ## Origin rule
 
@@ -122,7 +128,8 @@ Every view, create, change or deactivation of a case, document or user calls `au
 
 ## Side effects and logging
 
-- Email goes through `notifier.notify({ to, userId, templateKey, data, language })`, never nodemailer directly. Add a template to `DEFAULT_TEMPLATES` in `modules/notify/templates.ts` and follow the `legal-content-rules` skill.
+- Email goes through `notifier.notify({ to, userId, templateKey, data, language })`, never nodemailer directly. Add a template to `DEFAULT_TEMPLATES` in `modules/notify/templates.ts` and follow the `legal-content-rules` skill. Pass `link` (a path in the app) so the in-app bell can open the right page. A new template also needs its name in `templates.names` in `en.json`, and any word it cannot do without in `modules/notify/template-rules.ts`.
+- An email that reports a change which must not be lost or sent by mistake is queued inside that change's transaction with `notifier.queue(input, session)`, then `notifier.flush(ids)` after the commit. See `modules/hearings/service.ts`.
 - Log with `req.log`. Never log passwords, tokens, cookies, email addresses, request bodies, query strings or case facts.
 - New environment variables go in `config/env.ts` and `.env.example` together.
 

@@ -1,5 +1,11 @@
-import { CONSULTATION_MODES, CONSULTATION_STATUSES } from '@casebridge/shared';
-import mongoose, { model, Schema, type InferSchemaType, type QueryFilter } from 'mongoose';
+import { CONSULTATION_MODES, CONSULTATION_STATUSES, LANGUAGES } from '@casebridge/shared';
+import mongoose, {
+  model,
+  Schema,
+  type InferSchemaType,
+  type QueryFilter,
+  type Types,
+} from 'mongoose';
 
 const visitor = new Schema(
   {
@@ -24,9 +30,11 @@ const consultationSchema = new Schema(
     holdTokenHash: { type: String },
     /** Hash of the secret in the emailed link. Absent until confirmed. */
     manageTokenHash: { type: String },
-    /** Absent while only held: a hold stores no personal data. */
+    /** Absent while only held, unless the hold waits for a payment. */
     visitor: { type: visitor },
     summary: { type: String, default: '' },
+    /** The language the visitor booked in, used for their emails when they have no account. */
+    language: { type: String, enum: LANGUAGES, default: 'en' },
     /** Set when a case is opened for the person who consulted. */
     clientId: { type: Schema.Types.ObjectId, ref: 'Client', default: null },
     /** The client account the booking was made from or created for. */
@@ -38,6 +46,11 @@ const consultationSchema = new Schema(
     confirmedAt: { type: Date, default: null },
     cancelledAt: { type: Date, default: null },
     cancelledBy: { type: String, enum: ['visitor', 'firm', null], default: null },
+    /** Set when the visitor's details were saved on a hold that waits to be confirmed. */
+    reservedAt: { type: Date, default: null },
+    wantsAccount: { type: Boolean, default: false },
+    /** What confirmed a reserved booking, such as a payment. */
+    paymentRef: { type: Schema.Types.ObjectId, default: null },
   },
   { timestamps: true },
 );
@@ -74,4 +87,17 @@ export function activeFilter(now: Date): QueryFilter<Consultation> {
       { status: 'held', holdExpiresAt: mongoose.trusted({ $gt: now }) },
     ],
   };
+}
+
+/** Holds that ran out no longer block their time, whether or not the clean-up has run. */
+export function expireStaleHolds(lawyerId: Types.ObjectId, units: number[], now: Date) {
+  return ConsultationModel.updateMany(
+    {
+      lawyerId,
+      units: mongoose.trusted({ $in: units }),
+      status: 'held',
+      holdExpiresAt: mongoose.trusted({ $lte: now }),
+    },
+    { status: 'expired' },
+  );
 }

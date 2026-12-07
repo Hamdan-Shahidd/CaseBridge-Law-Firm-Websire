@@ -1,6 +1,5 @@
+import { DELIVERY_STATUSES } from '@casebridge/shared';
 import { model, Schema, type InferSchemaType } from 'mongoose';
-
-export const DELIVERY_STATUSES = ['pending', 'sending', 'sent', 'failed'] as const;
 
 const attachmentSchema = new Schema(
   {
@@ -29,12 +28,17 @@ const notificationSchema = new Schema(
     lastError: { type: String, default: null },
     sentAt: { type: Date, default: null },
     readAt: { type: Date, default: null },
+    /** Shown in the recipient's bell, where `link` is the page it opens. */
+    inApp: { type: Boolean, default: false, required: true },
+    link: { type: String, default: null },
   },
   { timestamps: true },
 );
 
 notificationSchema.index({ deliveryStatus: 1, nextAttemptAt: 1 });
 notificationSchema.index({ userId: 1, createdAt: -1 });
+notificationSchema.index({ userId: 1, inApp: 1, readAt: 1, createdAt: -1 });
+notificationSchema.index({ createdAt: -1 });
 
 export type Notification = InferSchemaType<typeof notificationSchema>;
 

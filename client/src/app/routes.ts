@@ -21,6 +21,8 @@ const styleguideRoutes: RouteObject[] = showStyleguide
 
 const staticPages = () => import('@/features/public/pages/StaticPage');
 
+const payPages = () => import('@/features/payments/pages/PayPages');
+
 /** The public website. The home page is in the first download; the rest load when opened. */
 const publicRoutes: RouteObject[] = [
   { index: true, Component: HomePage },
@@ -65,6 +67,11 @@ const publicRoutes: RouteObject[] = [
     path: 'book',
     lazy: () =>
       import('@/features/booking/pages/BookPage').then((m) => ({ Component: m.BookPage })),
+  },
+  { path: 'pay/:id', lazy: () => payPages().then((m) => ({ Component: m.DemoPaymentPage })) },
+  {
+    path: 'pay/:id/return',
+    lazy: () => payPages().then((m) => ({ Component: m.PaymentReturnPage })),
   },
   {
     path: 'bookings/:id/manage',
@@ -124,6 +131,34 @@ export const routes: RouteObject[] = [
                 Component: m.PortalHomePage,
               })),
           },
+          {
+            path: 'cases/:id',
+            lazy: () =>
+              import('@/features/portal/pages/PortalCasePage').then((m) => ({
+                Component: m.PortalCasePage,
+              })),
+          },
+          {
+            path: 'cases/:id/invoices',
+            lazy: () =>
+              import('@/features/portal/pages/PortalInvoicesPage').then((m) => ({
+                Component: m.PortalInvoicesPage,
+              })),
+          },
+          {
+            path: 'cases/:id/documents',
+            lazy: () =>
+              import('@/features/portal/pages/PortalDocumentsPage').then((m) => ({
+                Component: m.PortalDocumentsPage,
+              })),
+          },
+          {
+            path: 'cases/:id/messages',
+            lazy: () =>
+              import('@/features/portal/pages/PortalMessagesPage').then((m) => ({
+                Component: m.PortalMessagesPage,
+              })),
+          },
         ],
       },
       {
@@ -174,6 +209,174 @@ export const routes: RouteObject[] = [
                   import('@/features/intakes/pages/IntakePage').then((m) => ({
                     Component: m.IntakePage,
                   })),
+              },
+              {
+                path: 'cases',
+                lazy: () =>
+                  import('@/features/cases/pages/CasesPage').then((m) => ({
+                    Component: m.CasesPage,
+                  })),
+              },
+              {
+                path: 'cases/:id',
+                lazy: () =>
+                  import('@/features/cases/pages/CasePage').then((m) => ({
+                    Component: m.CasePage,
+                  })),
+              },
+              {
+                path: 'drafts/:id',
+                lazy: () =>
+                  import('@/features/drafts/pages/DraftPage').then((m) => ({
+                    Component: m.DraftPage,
+                  })),
+              },
+              {
+                path: 'chats',
+                lazy: () =>
+                  import('@/features/chat/pages/ChatsPage').then((m) => ({
+                    Component: m.ChatsPage,
+                  })),
+              },
+              {
+                path: 'chats/:id',
+                lazy: () =>
+                  import('@/features/chat/pages/ChatPage').then((m) => ({
+                    Component: m.ChatPage,
+                  })),
+              },
+              {
+                path: 'admin/faqs',
+                Component: AdminArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/faqs/pages/FaqsPage').then((m) => ({
+                        Component: m.FaqsPage,
+                      })),
+                  },
+                ],
+              },
+              {
+                path: 'billing',
+                lazy: () =>
+                  import('@/features/billing/pages/InvoicesPage').then((m) => ({
+                    Component: m.InvoicesPage,
+                  })),
+              },
+              {
+                path: 'invoices/:id',
+                lazy: () =>
+                  import('@/features/billing/pages/InvoicePage').then((m) => ({
+                    Component: m.InvoicePage,
+                  })),
+              },
+              {
+                path: 'payments',
+                lazy: () =>
+                  import('@/features/payments/pages/PaymentsPage').then((m) => ({
+                    Component: m.PaymentsPage,
+                  })),
+              },
+              {
+                path: 'reports',
+                lazy: () =>
+                  import('@/features/reports/pages/ReportsPage').then((m) => ({
+                    Component: m.ReportsPage,
+                  })),
+              },
+              {
+                path: 'admin/payments',
+                Component: AdminArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/payments/pages/PaymentSettingsPage').then((m) => ({
+                        Component: m.PaymentSettingsPage,
+                      })),
+                  },
+                ],
+              },
+              {
+                path: 'calendar',
+                lazy: () =>
+                  import('@/features/hearings/pages/CalendarPage').then((m) => ({
+                    Component: m.CalendarPage,
+                  })),
+              },
+              {
+                path: 'tasks',
+                lazy: () =>
+                  import('@/features/tasks/pages/TasksPage').then((m) => ({
+                    Component: m.TasksPage,
+                  })),
+              },
+              {
+                path: 'admin',
+                Component: AdminArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/admin/pages/AdminHomePage').then((m) => ({
+                        Component: m.AdminHomePage,
+                      })),
+                  },
+                ],
+              },
+              {
+                path: 'admin/settings',
+                Component: AdminArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/admin/pages/SettingsPage').then((m) => ({
+                        Component: m.SettingsPage,
+                      })),
+                  },
+                ],
+              },
+              {
+                path: 'admin/email-templates',
+                Component: AdminArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/admin/pages/TemplatesPage').then((m) => ({
+                        Component: m.TemplatesPage,
+                      })),
+                  },
+                ],
+              },
+              {
+                path: 'admin/delivery',
+                Component: AdminArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/admin/pages/DeliveryPage').then((m) => ({
+                        Component: m.DeliveryPage,
+                      })),
+                  },
+                ],
+              },
+              {
+                path: 'admin/activity',
+                Component: AdminArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/admin/pages/ActivityPage').then((m) => ({
+                        Component: m.ActivityPage,
+                      })),
+                  },
+                ],
               },
               {
                 path: 'enquiries',

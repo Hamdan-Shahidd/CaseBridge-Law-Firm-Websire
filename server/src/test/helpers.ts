@@ -10,7 +10,11 @@ import { createNotifier, type Notifier } from '../modules/notify/notifier.js';
 import { UserModel, type UserDocument } from '../modules/users/model.js';
 import type { RouteDefinition } from '../http/routes.js';
 import { getApiRoutes } from '../http/routes.js';
+import type { AiClient } from '../modules/ai/client.js';
+import type { Gateway } from '../modules/payments/safepay.js';
+import { INTERNAL_TOKEN } from './ai.js';
 import { createFakeMailer, type FakeMailer } from './fake-mailer.js';
+import { TEST_STORAGE_DIR } from './storage-dir.js';
 
 export const silentLogger = pino({ level: 'silent' });
 
@@ -26,6 +30,8 @@ const TEST_ENV = {
   JWT_ACCESS_SECRET: 'test-only-secret-that-is-long-enough-for-hs256',
   BCRYPT_ROUNDS: '4',
   EMAIL_WORKER_ENABLED: 'false',
+  STORAGE_DIR: TEST_STORAGE_DIR,
+  INTERNAL_API_TOKEN: INTERNAL_TOKEN,
 };
 
 export interface TestContext {
@@ -37,7 +43,13 @@ export interface TestContext {
 }
 
 export function createTestContext(
-  options: { env?: Record<string, string>; databaseUp?: boolean; logger?: Logger } = {},
+  options: {
+    env?: Record<string, string>;
+    databaseUp?: boolean;
+    logger?: Logger;
+    ai?: AiClient;
+    gateway?: Gateway;
+  } = {},
 ): TestContext {
   const env = loadEnv({ ...TEST_ENV, ...options.env });
   const logger = options.logger ?? silentLogger;
@@ -48,6 +60,8 @@ export function createTestContext(
     logger,
     notifier,
     isDatabaseUp: () => options.databaseUp ?? true,
+    ...(options.ai && { ai: options.ai }),
+    ...(options.gateway && { gateway: options.gateway }),
   });
   return { app, env, mailer, notifier, routes: getApiRoutes(app) };
 }

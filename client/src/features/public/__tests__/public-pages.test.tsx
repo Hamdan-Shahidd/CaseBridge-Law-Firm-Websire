@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+﻿import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
@@ -30,7 +30,14 @@ describe('home page', () => {
     );
     renderApp('/');
 
-    expect(await screen.findByRole('link', { name: 'Family law' })).toHaveAttribute(
+    const areas = await screen.findByRole('region', { name: 'Practice areas' });
+    expect(await within(areas).findByRole('link', { name: 'Family law' })).toHaveAttribute(
+      'href',
+      '/practice-areas/family',
+    );
+    // The hero's band offers the same areas as ways in.
+    const band = screen.getByRole('navigation', { name: 'Practice areas' });
+    expect(within(band).getByRole('link', { name: 'Family law' })).toHaveAttribute(
       'href',
       '/practice-areas/family',
     );
@@ -38,6 +45,22 @@ describe('home page', () => {
     expect(await screen.findByRole('link', { name: 'Stages of a civil case' })).toBeInTheDocument();
     // 20:00 UTC is already the next day in Pakistan.
     expect(screen.getByText('21 November 2026')).toBeInTheDocument();
+  });
+
+  it('tells how a matter moves as a plain list when motion is not available', async () => {
+    renderApp('/');
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Every matter begins as a file.' }),
+    ).toBeInTheDocument();
+    for (const chapter of [
+      'Finding the right door',
+      'When the court moves a date',
+      'Settling up',
+    ]) {
+      expect(screen.getByRole('heading', { level: 3, name: chapter })).toBeInTheDocument();
+    }
+    expect(screen.getByText('Hearing moved to 19 December')).toBeInTheDocument();
   });
 
   it('describes the firm to search engines without ratings or reviews', async () => {
@@ -126,10 +149,9 @@ describe('lawyer directory', () => {
     for (const fact of ['Family courts, Lahore', 'LL.B. (sample entry)', 'Urdu']) {
       expect(screen.getByText(fact)).toBeInTheDocument();
     }
-    expect(screen.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
-      'href',
-      '/book?lawyer=ayesha-sample',
-    );
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: 'Book a consultation' }),
+    ).toHaveAttribute('href', '/book?lawyer=ayesha-sample');
   });
 
   it('shows the not-found page for a profile that is not published', async () => {
@@ -158,10 +180,9 @@ describe('practice areas and articles', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('A second paragraph.')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Ayesha Sample' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
-      'href',
-      '/book?area=family',
-    );
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: 'Book a consultation' }),
+    ).toHaveAttribute('href', '/book?area=family');
     expect(screen.getByRole('link', { name: 'Contact the office' })).toHaveAttribute(
       'href',
       '/contact?type=family',

@@ -14,6 +14,7 @@ import type { Notifier } from '../notify/notifier.js';
 import { UserModel } from '../users/model.js';
 import type { Actor } from '../users/service.js';
 import { lawyerOfBooking } from './lawyer.js';
+import type { BookingCharges } from './hooks.js';
 import { ConsultationModel } from './model.js';
 import { createBookingNotices, type StoredConsultation } from './notices.js';
 
@@ -60,7 +61,11 @@ function mayReach(booking: StoredConsultation, actor: ConsultationActor): boolea
   return true;
 }
 
-export function createConsultationService(deps: { env: Env; notifier: Notifier }) {
+export function createConsultationService(deps: {
+  env: Env;
+  notifier: Notifier;
+  charges?: BookingCharges;
+}) {
   const notices = createBookingNotices(deps);
 
   async function findAllowed(id: string, actor: ConsultationActor) {
@@ -108,7 +113,8 @@ export function createConsultationService(deps: { env: Env; notifier: Notifier }
       };
       const [bookings, total] = await Promise.all([
         ConsultationModel.find(filter)
-          .sort({ start: 1, _id: 1 })
+          // A client reads theirs as a history, newest first; the firm plans from the soonest.
+          .sort(actor.role === 'client' ? { start: -1, _id: -1 } : { start: 1, _id: 1 })
           .skip((page - 1) * limit)
           .limit(limit)
           .lean(),
@@ -158,6 +164,7 @@ export function createConsultationService(deps: { env: Env; notifier: Notifier }
       await record(actor, 'consultation.cancel', booking._id, ['status']);
       const { lawyer } = await lawyerOfBooking(booking.lawyerId);
       await notices.changed('cancelled', booking, lawyer, { by: 'firm' });
+      await deps.charges?.cancelled(booking._id, 'firm');
       return toDto(booking, lawyer.name);
     },
   };

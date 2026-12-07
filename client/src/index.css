@@ -1,23 +1,31 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-/* Latin: chosen for clear I/l/1 and O/0, which matters in case numbers, CNIC numbers and dates. */
-@import '@fontsource-variable/atkinson-hyperlegible-next';
-/* Urdu: a Nastaliq face. Only the Arabic-script subset, downloaded when Urdu text appears. */
-@import '@fontsource/gulzar/arabic-400.css';
+/*
+ * CaseBridge Brand Guidelines v1.0, section 03: Fraunces speaks, Inter works, Nastaliq honours,
+ * Naskh informs. No other family may appear. Each loads only the scripts a page actually uses.
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/fraunces/opsz-italic.css';
+@import '@fontsource-variable/noto-naskh-arabic';
+@import '@fontsource/noto-nastaliq-urdu/arabic-400.css';
 
 @custom-variant dark (&:is(.dark *));
 
 /*
- * CaseBridge design tokens. Every colour pair used for text is checked for WCAG 2.2 AA contrast
- * by src/styles/__tests__/contrast.test.ts, so change values here and run the tests.
- *
- * Palette: Indus indigo (from ajrak cloth and Multani blue pottery) on a cool marble white, ink
- * for text, and quiet stamp-paper green, amber and madder for status. No warm cream, no gold.
+ * CaseBridge design tokens: Navy, Gold and Cream (2026-12-05). Navy for the main action and
+ * links, gold for lines, rules and the gold buttons, cream paper for pages.
+ * Status colours carry meaning again (red, green, amber, blue), always with words beside them.
+ * Signal Rust stays for hearing-date changes and deadlines only.
+ * Every colour pair used for text is checked for WCAG 2.2 AA by src/styles/__tests__/contrast.test.ts,
+ * so change values here and run the tests.
  */
 @theme inline {
   --font-sans: var(--font-body);
-  --font-heading: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
+  --font-urdu-display: var(--font-nastaliq);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -42,7 +50,10 @@
   --color-warning-muted: var(--warning-muted);
   --color-info: var(--info);
   --color-info-muted: var(--info-muted);
-  --color-stamp: var(--stamp);
+  --color-signal: var(--signal);
+  --color-signal-muted: var(--signal-muted);
+  --color-metal: var(--metal);
+  --color-metal-foreground: var(--metal-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -60,7 +71,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Radii grow with the size of the thing: badges 4px, controls 8px, cards and dialogs 11px. */
+  /* Engraved, not rounded: controls 3px, cards 4px. */
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
@@ -68,171 +79,439 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  --ease-bridge: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
-  --font-body:
-    'Atkinson Hyperlegible Next Variable', 'Gulzar', ui-sans-serif, system-ui, sans-serif;
-  /* Nastaliq stacks letters diagonally and needs far more line height than Latin text. */
+  --font-ui: 'Inter Variable', 'Noto Naskh Arabic Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces Variable', 'Noto Naskh Arabic Variable', Georgia, serif;
+  --font-nastaliq: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic Variable', serif;
+  --font-body: var(--font-ui);
+  --font-display: var(--font-serif);
+  /* Urdu needs taller lines: Naskh about 1.95, Nastaliq at least 2.1. */
   --leading-factor: 1;
-  --radius: 0.5rem;
+  --display-leading: 1;
+  --radius: 0.2rem;
 
-  --background: #f5f6f9;
-  --foreground: #141a2e;
-  --card: #ffffff;
-  --card-foreground: #141a2e;
-  --popover: #ffffff;
-  --popover-foreground: #141a2e;
-  --primary: #283680;
-  --primary-foreground: #ffffff;
-  --secondary: #e4e8f6;
-  --secondary-foreground: #1f2a66;
-  --muted: #ebedf3;
-  --muted-foreground: #4f5770;
-  --accent: #eceff9;
-  --accent-foreground: #1c255a;
-  --destructive: #b3261e;
-  --destructive-foreground: #ffffff;
-  --destructive-muted: #fbe9e7;
-  --success: #1e6a46;
-  --success-muted: #e2f1e9;
-  --warning: #8a4a00;
-  --warning-muted: #fbeed6;
-  --info: #0e5f70;
-  --info-muted: #ddeff3;
-  --stamp: #283680;
-  --border: #d8dce6;
-  --input: #7e859c;
-  --ring: #161d4c;
-  --chart-1: #283680;
-  --chart-2: #0e5f70;
-  --chart-3: #1e6a46;
-  --chart-4: #8a4a00;
-  --chart-5: #b3261e;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #141a2e;
-  --sidebar-primary: #283680;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eceff9;
-  --sidebar-accent-foreground: #1c255a;
-  --sidebar-border: #d8dce6;
-  --sidebar-ring: #161d4c;
+  /* Light surfaces: White page, Card White, Inkstone text. */
+  --background: #f6f2ea;
+  --foreground: #16213a;
+  --card: #fdfbf6;
+  --card-foreground: #16213a;
+  --popover: #fdfbf6;
+  --popover-foreground: #16213a;
+  /* Dark Grey for the one main action and for links. */
+  --primary: #14284b;
+  --primary-foreground: #fbf8f1;
+  --secondary: #ece5d6;
+  --secondary-foreground: #16213a;
+  --muted: #efe9dd;
+  /* Gold Deep: the accessible gold, and the brand's secondary text on every light surface. */
+  --muted-foreground: #575345;
+  --accent: #e7ecf4;
+  --accent-foreground: #14284b;
+  /* Monochrome by rule: an error is said in words and an icon, never in red. */
+  --destructive: #9a2f22;
+  --destructive-foreground: #fdfbf6;
+  --destructive-muted: #f6e4df;
+  --success: #1f5a3c;
+  --success-muted: #e2eee5;
+  --warning: #7a5617;
+  --warning-muted: #f4ead2;
+  --info: #23476b;
+  --info-muted: #e3ebf3;
+  /* Signal Rust text: hearing-date changes and deadlines, nothing else. */
+  --signal: #8f4423;
+  --signal-muted: #fdfbf6;
+  /* The brand metal for lines and strokes: Dark Grey on light, Soft Gold on dark. */
+  --metal: #8c6a2f;
+  --metal-foreground: #fffaf0;
+  --border: #ddd4c2;
+  --input: #77705f;
+  --ring: #0b1a33;
+  --chart-1: #14284b;
+  --chart-2: #8c6a2f;
+  --chart-3: #3d6a8c;
+  --chart-4: #575345;
+  --chart-5: #c2ad80;
+  --sidebar: #fdfbf6;
+  --sidebar-foreground: #16213a;
+  --sidebar-primary: #14284b;
+  --sidebar-primary-foreground: #fbf8f1;
+  --sidebar-accent: #ece5d6;
+  --sidebar-accent-foreground: #16213a;
+  --sidebar-border: #ddd4c2;
+  --sidebar-ring: #0b1a33;
 }
 
+/* Dark fields: Dark Grey, Soft Gold metal, White text. The header, footer and hero use this. */
 .dark {
-  --background: #0e1324;
-  --foreground: #e9ecf5;
-  --card: #151b31;
-  --card-foreground: #e9ecf5;
-  --popover: #151b31;
-  --popover-foreground: #e9ecf5;
-  --primary: #a9b8ff;
-  --primary-foreground: #0e1534;
-  --secondary: #232b4d;
-  --secondary-foreground: #dce2ff;
-  --muted: #1c2340;
-  --muted-foreground: #a9b1c9;
-  --accent: #212949;
-  --accent-foreground: #e3e8ff;
-  --destructive: #ff8a80;
-  --destructive-foreground: #2a0806;
-  --destructive-muted: #2e1210;
-  --success: #7ed6a5;
-  --success-muted: #11281d;
-  --warning: #f4bf6b;
-  --warning-muted: #2b1f0b;
-  --info: #7fd1e0;
-  --info-muted: #0d2730;
-  --stamp: #a9b8ff;
-  --border: #2a3256;
-  --input: #6e7799;
-  --ring: #c9d2ff;
-  --chart-1: #a9b8ff;
-  --chart-2: #7fd1e0;
-  --chart-3: #7ed6a5;
-  --chart-4: #f4bf6b;
-  --chart-5: #ff8a80;
-  --sidebar: #151b31;
-  --sidebar-foreground: #e9ecf5;
-  --sidebar-primary: #a9b8ff;
-  --sidebar-primary-foreground: #0e1534;
-  --sidebar-accent: #212949;
-  --sidebar-accent-foreground: #e3e8ff;
-  --sidebar-border: #2a3256;
-  --sidebar-ring: #c9d2ff;
+  --background: #0b1322;
+  --foreground: #ede6d8;
+  --card: #111c30;
+  --card-foreground: #ede6d8;
+  --popover: #111c30;
+  --popover-foreground: #ede6d8;
+  /* Soft Gold fill under Ink text, as in the portal mock-up. */
+  --primary: #d2ae68;
+  --primary-foreground: #0b1322;
+  --secondary: #1c2940;
+  --secondary-foreground: #ede6d8;
+  --muted: #111c30;
+  --muted-foreground: #b2a78f;
+  --accent: #1c2940;
+  --accent-foreground: #ede6d8;
+  --destructive: #f0a495;
+  --destructive-foreground: #0b1322;
+  --destructive-muted: #3b1d18;
+  --success: #9fd0b0;
+  --success-muted: #14301f;
+  --warning: #e2bf74;
+  --warning-muted: #2c2412;
+  --info: #a9c4e4;
+  --info-muted: #16243a;
+  /* The guide's #C05A2E reads at 4.3:1 on dark fields; one step lighter clears AA as text. */
+  --signal: #d0663a;
+  --signal-muted: #0b1322;
+  --metal: #d2ae68;
+  --metal-foreground: #0b1322;
+  --border: #26344d;
+  --input: #8d97a8;
+  --ring: #ede6d8;
+  --chart-1: #d2ae68;
+  --chart-2: #9fc3e4;
+  --chart-3: #9fd0b0;
+  --chart-4: #b2a78f;
+  --chart-5: #3a4a63;
+  --sidebar: #111c30;
+  --sidebar-foreground: #ede6d8;
+  --sidebar-primary: #d2ae68;
+  --sidebar-primary-foreground: #0b1322;
+  --sidebar-accent: #1c2940;
+  --sidebar-accent-foreground: #ede6d8;
+  --sidebar-border: #26344d;
+  --sidebar-ring: #ede6d8;
+}
+
+/* The footer: Ink Black, one step deeper than Dark Grey. */
+.ink {
+  --background: #070d18;
+  --card: #0b1322;
+  --popover: #0b1322;
+  --muted: #0b1322;
 }
 
 /*
- * Urdu (a whole page, or any element with lang="ur"): Nastaliq first, and room above and below
- * each line for its stacked letters.
+ * Urdu (a whole page, or any element with lang="ur"): Naskh for everything read, Nastaliq for
+ * display headings only, and room above and below each line for the letters.
  */
 :lang(ur) {
-  --font-body: 'Gulzar', 'Atkinson Hyperlegible Next Variable', ui-sans-serif, sans-serif;
-  --leading-factor: 1.6;
+  --font-body: 'Noto Naskh Arabic Variable', var(--font-ui);
+  --font-display: var(--font-nastaliq);
+  --leading-factor: 1.3;
+  --display-leading: 1.85;
   font-family: var(--font-body);
 }
 
 /*
- * Type scale (after Bringhurst: 12, 14, 16, 18, 21, 24, 36, 48). Use these instead of raw
- * text-* sizes for headings and running text, so pages share one rhythm.
+ * Type scale (brand section 03, v): Display 64 to 40, H2 34 to 26, Title 20 to 17. Fraunces sets
+ * everything a person reads as a heading; Inter everything they tap, type or read in a flow.
  */
 @utility type-display {
-  font-size: 2.25rem;
-  line-height: calc(2.75rem * var(--leading-factor));
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: calc(1.08 * var(--display-leading));
+  font-weight: 380;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 144;
   @media (width >= 48rem) {
-    font-size: 3rem;
-    line-height: calc(3.5rem * var(--leading-factor));
+    font-size: 4rem;
+  }
+  @media (width >= 80rem) {
+    font-size: 4.75rem;
   }
 }
 
 @utility type-title {
-  font-size: 1.75rem;
-  line-height: calc(2.25rem * var(--leading-factor));
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  line-height: calc(1.12 * var(--display-leading));
+  font-weight: 420;
+  letter-spacing: -0.015em;
   @media (width >= 48rem) {
-    font-size: 2.25rem;
-    line-height: calc(2.75rem * var(--leading-factor));
+    font-size: 3rem;
   }
 }
 
 @utility type-heading {
-  font-size: 1.5rem;
-  line-height: calc(2rem * var(--leading-factor));
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: calc(1.2 * var(--display-leading));
+  font-weight: 460;
+  letter-spacing: -0.01em;
+  @media (width >= 48rem) {
+    font-size: 2.125rem;
+  }
 }
 
 @utility type-subheading {
-  font-size: 1.3125rem;
-  line-height: calc(1.75rem * var(--leading-factor));
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: calc(1.35 * var(--display-leading));
+  font-weight: 540;
+  @media (width >= 48rem) {
+    font-size: 1.25rem;
+  }
 }
 
 @utility type-lead {
   font-size: 1.125rem;
-  line-height: calc(1.75rem * var(--leading-factor));
+  line-height: calc(1.65 * var(--leading-factor));
 }
 
 @utility type-body {
   font-size: 1rem;
-  line-height: calc(1.5rem * var(--leading-factor));
+  line-height: calc(1.6 * var(--leading-factor));
 }
 
 @utility type-small {
   font-size: 0.875rem;
-  line-height: calc(1.25rem * var(--leading-factor));
+  line-height: calc(1.45 * var(--leading-factor));
 }
 
 @utility type-caption {
-  font-size: 0.75rem;
-  line-height: calc(1rem * var(--leading-factor));
+  font-size: 0.78rem;
+  line-height: calc(1.3 * var(--leading-factor));
+}
+
+/* Label caps: Inter 600 with +0.2em tracking, for kickers, section labels and table heads. */
+@utility type-label {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Fraunces caps for the wordmark: +0.14em. */
+@utility type-wordmark {
+  font-family: var(--font-serif);
+  font-weight: 560;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Urdu display: Nastaliq, never below 1rem, never letter-spaced, line height at least 2.1. */
+@utility type-nastaliq {
+  font-family: var(--font-nastaliq);
+  line-height: 2.2;
+  letter-spacing: 0;
+  font-weight: 400;
 }
 
 /* Case numbers, CNIC numbers, amounts: digits line up in columns. */
 @utility type-figures {
   font-variant-numeric: tabular-nums;
+}
+
+/* An underline that draws from the start of the line on hover and focus. */
+@utility link-sweep {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: left 100%;
+  padding-bottom: 2px;
+  transition: background-size 420ms var(--ease-bridge);
+  &:hover,
+  &:focus-visible,
+  &[aria-current='page'] {
+    background-size: 100% 1px;
+  }
+  &:dir(rtl) {
+    background-position: right 100%;
+  }
+}
+
+/* Breaks out of the centred page column to the full width of the window. */
+@utility bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+/*
+ * Motion. Everything eases out the way a drawbridge settles; nothing bounces. With reduced motion
+ * the end state shows at once (see the rule at the bottom).
+ */
+@keyframes cb-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.9em, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cb-line-in {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes cb-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cb-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes cb-draw-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A bridge line that draws itself as soon as it appears, without waiting to be scrolled to. */
+.draw-now [data-draw] {
+  animation: cb-draw 1600ms var(--ease-bridge) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.draw-now:dir(rtl) [data-draw] {
+  animation-name: cb-draw-rtl;
+}
+
+@keyframes cb-pier {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes cb-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cb-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cb-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes cb-progress {
+  0% {
+    transform: translateX(-100%) scaleX(0.3);
+  }
+  60% {
+    transform: translateX(20%) scaleX(0.6);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.3);
+  }
+}
+
+/* Words of a heading rising out of their own line, one after another. */
+@utility animate-line-in {
+  animation: cb-line-in 900ms var(--ease-bridge) both;
+  animation-delay: calc(var(--i, 0) * 70ms + var(--delay, 0ms));
+}
+
+@utility animate-rise {
+  animation: cb-rise 900ms var(--ease-bridge) both;
+  animation-delay: calc(var(--i, 0) * 80ms + var(--delay, 0ms));
+}
+
+/* Revealed when scrolled into view (see useReveal). */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 900ms var(--ease-bridge),
+    transform 900ms var(--ease-bridge);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+[data-reveal='shown'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Items of a revealed list, arriving one after another. */
+[data-reveal] [data-stagger] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 800ms var(--ease-bridge),
+    transform 800ms var(--ease-bridge);
+  transition-delay: calc(var(--i, 0) * 70ms + 150ms);
+}
+
+[data-reveal='shown'] [data-stagger] {
+  opacity: 1;
+  transform: none;
+}
+
+/* A slow loop of words. It pauses under the pointer and stands still for reduced motion. */
+.marquee-track {
+  animation: cb-marquee var(--marquee-speed, 60s) linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* The woven deck-and-pier lattice, as an edge band on dark fields (brand section 04, iv). */
+@utility lattice {
+  background-image:
+    repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(to bottom, currentColor 0 1px, transparent 1px 14px);
+}
+
+[data-reveal] [data-draw] {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1500ms var(--ease-bridge) 250ms;
+}
+
+[data-reveal]:dir(rtl) [data-draw] {
+  clip-path: inset(0 0 0 100%);
+}
+
+[data-reveal='shown'] [data-draw] {
+  clip-path: inset(0 0 0 0);
 }
 
 @layer base {
@@ -242,23 +521,265 @@
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
   }
   body {
     @apply bg-background text-foreground;
-    line-height: calc(1.5 * var(--leading-factor));
+    line-height: calc(1.6 * var(--leading-factor));
     font-optical-sizing: auto;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   ::selection {
-    @apply bg-primary text-primary-foreground;
+    background: #0f0f0f;
+    color: #e8e7e6;
+  }
+  .dark ::selection {
+    background: #8e8a80;
+    color: #070707;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
       scroll-behavior: auto !important;
     }
+    [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+    [data-reveal] [data-draw] {
+      clip-path: none;
+    }
+    [data-reveal] [data-stagger] {
+      opacity: 1;
+      transform: none;
+    }
+    .marquee-track {
+      animation: none;
+    }
   }
+}
+
+/* The theme switch spreads from the button in a circle (src/lib/theme.ts), not a cross-fade. */
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/*
+ * The footer's reaching bridge (ReachingBridge): the halves slide in from the edges and draw
+ * stroke by stroke, then the keystone settles in the gap. --pull (0 to 1) draws them closer.
+ */
+.reach-left,
+.reach-right {
+  transition:
+    transform 1.4s var(--ease-bridge),
+    opacity 1.2s ease-out;
+}
+.reach-left {
+  transform: translateX(calc(var(--pull, 0) * 4%));
+}
+.reach-right {
+  transform: translateX(calc(var(--pull, 0) * -4%));
+}
+.reach-keystone {
+  scale: calc(1 + var(--pull, 0) * 0.6);
+  transition:
+    opacity 0.8s ease-out 1.8s,
+    translate 0.9s var(--ease-bridge) 1.8s,
+    scale 0.6s var(--ease-bridge);
+}
+.reach-water path {
+  animation: cb-ripple 7s linear infinite;
+}
+@keyframes cb-ripple {
+  to {
+    transform: translateX(-48px);
+  }
+}
+[data-reveal='hidden'] .reach-left {
+  transform: translateX(-12%);
+  opacity: 0;
+}
+[data-reveal='hidden'] .reach-right {
+  transform: translateX(12%);
+  opacity: 0;
+}
+[data-reveal='hidden'] .reach-keystone {
+  opacity: 0;
+  translate: -50% -2rem;
+}
+
+/* The giant wordmark at the foot of the site: metal fading downward, lit where the pointer is. */
+.footer-mark {
+  background-image:
+    radial-gradient(circle at var(--mx, 50%) var(--my, -40%), var(--foreground) 0, transparent 22%),
+    linear-gradient(
+      to bottom,
+      var(--metal) 30%,
+      color-mix(in oklab, var(--metal) 35%, transparent) 100%
+    );
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal='hidden'] .reach-left,
+  [data-reveal='hidden'] .reach-right {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal='hidden'] .reach-keystone {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  .reach-water path {
+    animation: none;
+  }
+}
+
+/*
+ * The hero (Hero.tsx): the sky is continued above the photograph with colours sampled from it,
+ * warm where the sun rises on the left. The photograph fades into that sky at its top edge and
+ * rises gently into place. At night (dark theme) the same photograph is dimmed to dusk.
+ */
+.hero-dawn {
+  background:
+    radial-gradient(ellipse 60% 45% at 18% 100%, #fbe6cc 0%, transparent 70%),
+    linear-gradient(to bottom, #e9e8e8 0%, #ebe6e2 45%, #e3dad6 100%);
+  color: var(--foreground);
+}
+.dark .hero-dawn {
+  background:
+    radial-gradient(ellipse 60% 45% at 18% 100%, #3a2f3a 0%, transparent 70%),
+    linear-gradient(to bottom, #0b1322 0%, #16213a 55%, #2a2a40 100%);
+}
+.hero-photo {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 32%);
+  animation: cb-photo-rise 1.6s var(--ease-bridge) both;
+  animation-delay: calc(var(--delay, 0ms) + 300ms);
+}
+.dark .hero-photo img {
+  filter: brightness(0.5) saturate(0.75) hue-rotate(-8deg);
+}
+@keyframes cb-photo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(1.03);
+  }
+}
+
+/* As the page scrolls, the far city sinks a little faster than the near: a gentle depth. */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo {
+    animation: none;
+  }
+}
+
+/*
+ * The story of a matter (Journey.tsx): the page holds still while the reader scrolls. Each
+ * panel fades in when its part of the story is reached; its heading's words rise out of their
+ * slots, and leave upward when the story moves on. The rail's gold line follows --story.
+ */
+.story-pin {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 62%, #1c2b4a 0%, transparent 70%),
+    linear-gradient(to bottom, #0b1322, #0e1830 60%, #0b1322);
+}
+@media (width < 48rem) {
+  .story-pin .story-panel {
+    padding-block: 1rem 2rem;
+    background: linear-gradient(to bottom, var(--background) 55%, transparent);
+  }
+}
+.story-panel {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 600ms ease,
+    visibility 600ms;
+}
+.story-panel[data-state='active'] {
+  opacity: 1;
+  visibility: visible;
+}
+.story-fade {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 700ms ease 200ms,
+    transform 800ms var(--ease-bridge) 200ms;
+}
+.story-panel[data-state='active'] .story-fade {
+  opacity: 1;
+  transform: none;
+}
+.story-panel[data-state='after'] .story-fade {
+  transform: translateY(-14px);
+}
+.story-word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  vertical-align: bottom;
+}
+.story-word > span {
+  display: inline-block;
+  transform: translateY(108%);
+  transition: transform 800ms var(--ease-bridge);
+  transition-delay: calc(var(--w, 0) * 45ms);
+}
+.story-panel[data-state='active'] .story-word > span {
+  transform: none;
+}
+.story-panel[data-state='after'] .story-word > span {
+  transform: translateY(-108%);
+}
+.story-rail {
+  width: calc(var(--story, 0) * 100%);
+}
+
+/*
+ * Urdu typography. Arabic-script letters join, so nothing may be letter-spaced or capitalised,
+ * italics do not exist, and Nastaliq needs far more room than the Latin display sizes give,
+ * including inside the slots that headings rise out of.
+ */
+:lang(ur) * {
+  letter-spacing: normal !important;
+}
+:lang(ur) .italic {
+  font-style: normal;
+}
+:lang(ur) .type-label,
+:lang(ur) .type-wordmark {
+  text-transform: none;
+}
+:lang(ur) h1 {
+  line-height: 1.6 !important;
+}
+:lang(ur) h2,
+:lang(ur) h3 {
+  line-height: 1.9 !important;
+}
+:lang(ur) h1 .overflow-hidden,
+:lang(ur) .story-word {
+  overflow: visible;
+}
+
+/* The Urdu lines set beside English ones would repeat the text on an Urdu page. */
+html[lang='ur'] .ur-echo {
+  display: none;
+}
+/* The story's words sit over the drawing; a soft halo keeps them readable. */
+.story-panel {
+  text-shadow: 0 1px 14px var(--background);
 }

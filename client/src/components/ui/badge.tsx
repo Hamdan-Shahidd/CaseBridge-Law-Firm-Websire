@@ -16,6 +16,8 @@ const badgeVariants = cva(
         success: 'border-success/30 bg-success-muted text-success',
         warning: 'border-warning/30 bg-warning-muted text-warning',
         info: 'border-info/30 bg-info-muted text-info',
+        // CaseBridge: Signal Rust, the brand's one accent. Only for hearing-date changes and deadlines.
+        signal: 'border-signal/40 bg-signal-muted text-signal',
         outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
         ghost: 'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
         link: 'text-primary underline-offset-4 hover:underline',

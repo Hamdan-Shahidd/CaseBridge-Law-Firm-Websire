@@ -4,7 +4,6 @@
  * SLOT_TAKEN.
  */
 import {
-  BOOKING_ERRORS,
   CHANGE_CUTOFF_HOURS,
   HOLD_MINUTES,
   type ConfirmBooking,
@@ -14,43 +13,26 @@ import {
   type PublicBooking,
   type RescheduleBooking,
 } from '@casebridge/shared';
-import mongoose, { type Types } from 'mongoose';
+import mongoose from 'mongoose';
 import type { Env } from '../../config/env.js';
 import { isDuplicateKey } from '../../lib/duplicate.js';
 import { HOUR_MS, karachiDate, MINUTE_MS, unitsBetween } from '../../lib/time.js';
-import { AppError } from '../../middleware/errors.js';
 import { audit } from '../audit/service.js';
 import { hashToken, randomToken } from '../auth/tokens.js';
 import { bookableLawyer } from '../availability/service.js';
 import { generateSlots } from '../availability/slots.js';
 import type { Notifier } from '../notify/notifier.js';
 import { PracticeAreaModel } from '../practice-areas/model.js';
-import { createUserService, type Actor } from '../users/service.js';
+import type { Actor } from '../users/service.js';
+import { createClientAccounts } from './accounts.js';
+import type { BookingCharges } from './hooks.js';
+import { holdExpired, notFound, slotTaken, slotUnavailable, tooLate } from './problems.js';
+import { reminderDue } from './reservation.js';
 import { lawyerOfBooking } from './lawyer.js';
-import { ConsultationModel } from './model.js';
+import { ConsultationModel, expireStaleHolds } from './model.js';
 import { createBookingNotices, type StoredConsultation } from './notices.js';
 
-const notFound = () => new AppError(404, 'NOT_FOUND', 'Booking not found.');
-const slotTaken = () =>
-  new AppError(409, BOOKING_ERRORS.slotTaken, 'That time was just taken. Choose another.');
-const slotUnavailable = () =>
-  new AppError(409, BOOKING_ERRORS.slotUnavailable, 'That time is not available.');
-const holdExpired = () =>
-  new AppError(409, BOOKING_ERRORS.holdExpired, 'The time is no longer held. Choose it again.');
-const tooLate = () =>
-  new AppError(
-    409,
-    BOOKING_ERRORS.tooLate,
-    'It is too late to change this online. Please contact the office.',
-  );
-
 const cutoff = (now: Date) => new Date(now.getTime() + CHANGE_CUTOFF_HOURS * HOUR_MS);
-
-/** A reminder goes out a day before, unless the booking was made later than that. */
-export function reminderDue(start: Date, now: Date): Date | null {
-  const due = new Date(start.getTime() - CHANGE_CUTOFF_HOURS * HOUR_MS);
-  return due > now ? due : null;
-}
 
 type Lawyer = Awaited<ReturnType<typeof bookableLawyer>>;
 
@@ -68,19 +50,6 @@ function offeredSlot(lawyer: Lawyer, start: Date, mode: ConsultationMode, now: D
   return { ...slot, units: unitsBetween(slot.start, slot.end) };
 }
 
-/** Holds that ran out no longer block their time, whether or not the clean-up has run. */
-function expireStaleHolds(lawyerId: Types.ObjectId, units: number[], now: Date) {
-  return ConsultationModel.updateMany(
-    {
-      lawyerId,
-      units: mongoose.trusted({ $in: units }),
-      status: 'held',
-      holdExpiresAt: mongoose.trusted({ $lte: now }),
-    },
-    { status: 'expired' },
-  );
-}
-
 function record(actor: Actor, action: string, id: unknown, fields?: string[]) {
   return audit({
     action,
@@ -92,9 +61,13 @@ function record(actor: Actor, action: string, id: unknown, fields?: string[]) {
   });
 }
 
-export function createBookingService(deps: { env: Env; notifier: Notifier }) {
+export function createBookingService(deps: {
+  env: Env;
+  notifier: Notifier;
+  charges?: BookingCharges;
+}) {
   const notices = createBookingNotices(deps);
-  const users = createUserService(deps);
+  const accounts = createClientAccounts(deps);
 
   async function publicView(booking: StoredConsultation, now = new Date()): Promise<PublicBooking> {
     const { lawyer, slug } = await lawyerOfBooking(booking.lawyerId);
@@ -135,20 +108,6 @@ export function createBookingService(deps: { env: Env; notifier: Notifier }) {
     return booking && (booking.status === 'held' || booking.status === 'expired')
       ? holdExpired()
       : notFound();
-  }
-
-  async function createClientAccount(input: ConfirmBooking, actor: Actor) {
-    try {
-      const { user } = await users.createUser(
-        { name: input.name, email: input.email, role: 'client', phone: input.phone },
-        { ip: actor.ip },
-      );
-      return user.id;
-    } catch (error) {
-      // An existing account is left alone and the visitor is told nothing about it.
-      if (error instanceof AppError && error.code === 'EMAIL_TAKEN') return undefined;
-      throw error;
-    }
   }
 
   return {
@@ -206,6 +165,7 @@ export function createBookingService(deps: { env: Env; notifier: Notifier }) {
       const holdTokenHash = hashToken(input.holdToken);
       const held = await ConsultationModel.findOne({ _id: id, holdTokenHash }).lean();
       if (!held) throw notFound();
+      await deps.charges?.assertFree();
 
       const token = randomToken();
       const booking = await ConsultationModel.findOneAndUpdate(
@@ -220,6 +180,7 @@ export function createBookingService(deps: { env: Env; notifier: Notifier }) {
           holdExpiresAt: null,
           visitor: { name: input.name, email: input.email, phone: input.phone },
           summary: input.summary,
+          language: input.language,
           manageTokenHash: hashToken(token),
           confirmedAt: now,
           reminderDueAt: reminderDue(held.start, now),
@@ -234,7 +195,7 @@ export function createBookingService(deps: { env: Env; notifier: Notifier }) {
       await notices.confirmed(booking, lawyer, token);
 
       if (input.createAccount && !actor.id) {
-        const userId = await createClientAccount(input, actor);
+        const userId = await accounts.create(input, actor);
         if (userId) await ConsultationModel.updateOne({ _id: booking._id }, { userId });
       }
       return publicView(booking, now);
@@ -304,6 +265,7 @@ export function createBookingService(deps: { env: Env; notifier: Notifier }) {
       await record(actor, 'consultation.cancel', booking._id, ['status']);
       const { lawyer } = await lawyerOfBooking(booking.lawyerId);
       await notices.changed('cancelled', booking, lawyer, { by: 'visitor' });
+      await deps.charges?.cancelled(booking._id, 'visitor');
       return publicView(booking, now);
     },
   };

@@ -1,7 +1,13 @@
 /** Consultation booking (M3): working hours, open slots, holds, bookings and their changes. */
 import { z } from 'zod';
 import { emailSchema, linkTokenSchema } from './auth.js';
-import { objectIdSchema, paginationQuerySchema, phoneNumberSchema, VALIDATION } from './common.js';
+import {
+  LANGUAGES,
+  objectIdSchema,
+  paginationQuerySchema,
+  phoneNumberSchema,
+  VALIDATION,
+} from './common.js';
 import { slugSchema } from './content.js';
 import { personNameSchema } from './users.js';
 
@@ -192,6 +198,8 @@ export const bookingDetailsSchema = z.object({
     .min(10, { message: VALIDATION.messageTooShort })
     .max(2000, { message: VALIDATION.tooLong }),
   createAccount: z.boolean().default(false),
+  /** The language of the page they booked on; their emails are written in it. */
+  language: z.enum(LANGUAGES).default('en'),
 });
 
 export const confirmBookingSchema = bookingDetailsSchema.extend({ holdToken: linkTokenSchema });

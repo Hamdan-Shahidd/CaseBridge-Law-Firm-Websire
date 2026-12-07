@@ -9,12 +9,15 @@ const partySchema = new Schema(
   { _id: false },
 );
 
-/** Opened from a cleared intake (M4). Case management itself comes with M5. */
+/** Opened from a cleared intake (M4). Deactivated, never deleted. */
 const caseSchema = new Schema(
   {
     caseNumber: { type: String, required: true, unique: true },
     title: { type: String, required: true },
     court: { type: String, default: null },
+    /** The court's own number; caseNumber is the firm's. */
+    courtCaseNumber: { type: String, default: null },
+    isActive: { type: Boolean, default: true, required: true },
     judge: { type: String, default: null },
     type: { type: String, enum: CASE_TYPES, required: true },
     status: { type: String, enum: CASE_STATUSES, default: 'open', required: true },
@@ -35,6 +38,7 @@ caseSchema.index(
 );
 caseSchema.index({ lawyerIds: 1, status: 1 });
 caseSchema.index({ clientIds: 1 });
+caseSchema.index({ status: 1, court: 1, openedAt: -1 });
 
 export type Case = InferSchemaType<typeof caseSchema>;
 

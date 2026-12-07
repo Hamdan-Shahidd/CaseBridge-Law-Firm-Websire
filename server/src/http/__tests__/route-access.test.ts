@@ -7,7 +7,9 @@ import type { RouteDefinition } from '../routes.js';
 
 useTestDatabase({ clearBetweenTests: false });
 
-const { app, routes } = createTestContext({ env: { LOGIN_RATE_LIMIT_MAX: '100' } });
+const { app, routes } = createTestContext({
+  env: { LOGIN_RATE_LIMIT_MAX: '100', RATE_LIMIT_MAX: '1000' },
+});
 const agents = {} as Record<Role, TestAgent>;
 
 beforeAll(async () => {
@@ -40,13 +42,21 @@ describe('route table', () => {
         'GET /api/v1/public/lawyers/:slug/slots',
         'GET /api/v1/public/practice-areas',
         'GET /api/v1/public/practice-areas/:slug',
+        'GET /api/v1/public/settings',
         'POST /api/v1/public/enquiries',
+        'GET /api/v1/public/payments/terms',
+        'POST /api/v1/public/payments/:id/demo',
+        'POST /api/v1/public/payments/:id/status',
+        'POST /api/v1/public/payments/booking',
         'PATCH /api/v1/public/bookings/:id/reschedule',
         'POST /api/v1/public/bookings/:id/cancel',
         'POST /api/v1/public/bookings/:id/confirm',
         'POST /api/v1/public/bookings/:id/lookup',
         'POST /api/v1/public/bookings/:id/release',
         'POST /api/v1/public/bookings/hold',
+        'POST /api/v1/public/chat/sessions',
+        'POST /api/v1/public/chat/sessions/:id/ask-person',
+        'POST /api/v1/public/chat/sessions/:id/messages',
         'POST /api/v1/auth/accept-invite',
         'POST /api/v1/auth/forgot-password',
         'POST /api/v1/auth/login',
@@ -123,6 +133,7 @@ it('the permission matrix matches the agreed table', () => {
     'intakes.decide': [L],
     'cases.read': [L, S, A],
     'cases.write': [L, S, A],
+    'cases.assign': [S, A],
     'cases.deactivate': [A],
     'caseNotes.read': [L, S, A],
     'caseNotes.write': [L, S, A],
@@ -138,9 +149,17 @@ it('the permission matrix matches the agreed table', () => {
     'tasks.write': [L, S, A],
     'portal.read': [C],
     'payments.checkout': [C],
+    'billing.read': [L, S, A],
+    'billing.write': [L, S, A],
+    'payments.read': [S, A],
+    'payments.record': [S, A],
+    'payments.refund': [A],
+    'reports.read': [S, A],
     'articles.write': [L, S, A],
     'articles.publish': [A],
     'ai.drafts': [L],
+    'ai.drafts.approve': [L],
+    'chats.read': [S, A],
     'admin.users': [A],
     'admin.content': [A],
     'admin.settings': [A],

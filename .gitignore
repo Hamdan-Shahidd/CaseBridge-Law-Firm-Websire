@@ -14,4 +14,10 @@ __pycache__/
 .ruff_cache/
 
 uploads/
+# End-to-end test output.
+e2e/test-results/
+e2e/playwright-report/
+dist-e2e/
+# Documents uploaded in development.
+.storage/
 .claude/settings.local.json

@@ -7,6 +7,7 @@ import type {
 } from '@casebridge/shared';
 import mongoose, { type Types } from 'mongoose';
 import type { Env } from '../../config/env.js';
+import { escapeRegex } from '../../lib/escape-regex.js';
 import { AppError } from '../../middleware/errors.js';
 import { audit } from '../audit/service.js';
 import { INVITE_TTL_MS, issueLinkToken } from '../auth/links.js';
@@ -22,8 +23,6 @@ export interface Actor {
 }
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'User not found.');
-
-const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function statusFilter(status: ListUsersQuery['status']) {
   switch (status) {

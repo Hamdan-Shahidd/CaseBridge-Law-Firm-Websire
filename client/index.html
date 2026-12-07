@@ -4,10 +4,175 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="CaseBridge law firm website and client portal." />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#14284b" />
+    <!-- The monogram: shield and keystone only, as the brand asks below 24px. -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='9' fill='%2314284b'/%3E%3Cpath d='M12 10h24v15c0 7-5 11-12 14-7-3-12-7-12-14z' fill='none' stroke='%23d2ae68' stroke-width='2.4'/%3E%3Cpath d='M17 19h14M19 19v8M29 19v8M19 27c0-4 2-6 5-6s5 2 5 6' fill='none' stroke='%23d2ae68' stroke-width='2'/%3E%3Cpath d='M24 18.5l1.6 2-1.6 2-1.6-2z' fill='%23d2ae68'/%3E%3C/svg%3E"
+    />
     <title>CaseBridge</title>
+    <script>
+      // The chosen theme, or the device's, before anything is drawn.
+      try {
+        var theme = localStorage.getItem('cb-theme');
+        if (theme !== 'light' && theme !== 'dark')
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.style.colorScheme = theme;
+      } catch (e) {}
+      // An Urdu reader's page is right to left from the first paint (src/i18n/language.ts).
+      try {
+        if (localStorage.getItem('cb-lang') === 'ur') {
+          document.documentElement.lang = 'ur';
+          document.documentElement.dir = 'rtl';
+        }
+      } catch (e) {}
+      // The intro plays once a visit, and never for anyone who prefers less motion.
+      try {
+        var seen = sessionStorage.getItem('cb-intro');
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (seen || still) document.documentElement.classList.add('cb-intro-done');
+        else sessionStorage.setItem('cb-intro', '1');
+      } catch (e) {
+        document.documentElement.classList.add('cb-intro-done');
+      }
+    </script>
+    <style>
+      /* The intro screen, drawn before any script loads: the emblem, the wordmark, the bridge. */
+      #cb-intro {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: #0b1322;
+        color: #d2ae68;
+        animation: cb-intro-lift 900ms cubic-bezier(0.76, 0, 0.24, 1) 6s forwards;
+      }
+      .cb-ready #cb-intro {
+        animation: cb-intro-lift 900ms cubic-bezier(0.76, 0, 0.24, 1) forwards;
+      }
+      .cb-intro-done #cb-intro {
+        display: none;
+      }
+      #cb-intro .cb-intro-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+        width: min(78vw, 420px);
+      }
+      #cb-intro svg path {
+        stroke-dasharray: 1;
+        animation: cb-intro-stroke 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      #cb-intro svg path:nth-child(2) {
+        animation-delay: 160ms;
+      }
+      #cb-intro svg path:nth-child(3) {
+        animation-delay: 260ms;
+      }
+      #cb-intro svg path:nth-child(4) {
+        animation-delay: 300ms;
+      }
+      #cb-intro svg path:nth-child(5) {
+        animation-delay: 380ms;
+      }
+      #cb-intro svg .k {
+        stroke-dasharray: none;
+        animation: cb-intro-fade 500ms ease-out 900ms both;
+      }
+      #cb-intro .cb-intro-word {
+        font-family: 'Fraunces Variable', Georgia, serif;
+        font-weight: 560;
+        font-size: clamp(22px, 6vw, 34px);
+        letter-spacing: 0.32em;
+        margin-inline-start: 0.32em;
+        text-transform: uppercase;
+        color: #ede6d8;
+        animation: cb-intro-track 1300ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both;
+      }
+      #cb-intro .cb-intro-line {
+        width: 100%;
+        height: 11px;
+        border-bottom: 2px solid currentColor;
+        background: repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 44px)
+          left bottom / 100% 9px no-repeat;
+        animation: cb-intro-draw 1400ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both;
+      }
+      @keyframes cb-intro-stroke {
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes cb-intro-fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes cb-intro-track {
+        from {
+          opacity: 0;
+          letter-spacing: 0.7em;
+        }
+        to {
+          opacity: 1;
+          letter-spacing: 0.32em;
+        }
+      }
+      @keyframes cb-intro-draw {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+      @keyframes cb-intro-lift {
+        to {
+          transform: translateY(-100%);
+          visibility: hidden;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="cb-intro" aria-hidden="true">
+      <div class="cb-intro-inner">
+        <svg
+          width="64"
+          height="75"
+          viewBox="0 0 40 47"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+        >
+          <path pathLength="1" d="M3 3H37V24C37 34 29.5 40.5 20 44C10.5 40.5 3 34 3 24Z" />
+          <path pathLength="1" d="M9 14H31" />
+          <path pathLength="1" d="M11.5 14V27M28.5 14V27" />
+          <path
+            pathLength="1"
+            d="M11.5 27C11.5 21.5 15.2 18.6 20 18.6C24.8 18.6 28.5 21.5 28.5 27"
+          />
+          <path pathLength="1" d="M15 32.5H18.4M21.6 32.5H25" />
+          <path
+            class="k"
+            d="M20 14.9L21.7 17.1L20 19.3L18.3 17.1Z"
+            fill="currentColor"
+            stroke="none"
+          />
+        </svg>
+        <div class="cb-intro-word">CaseBridge</div>
+        <div class="cb-intro-line"></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

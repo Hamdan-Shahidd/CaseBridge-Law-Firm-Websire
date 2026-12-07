@@ -1,77 +1,71 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { QueryState } from '@/components/data/QueryState';
-import { Button } from '@/components/ui/button';
-import { FIRM } from '@/config/firm';
+import { useFirm } from '@/features/settings/api/settings';
+import { useReveal } from '@/lib/motion';
 import { legalServiceData, useJsonLd, usePageMeta } from '@/lib/seo';
+import { cn } from '@/lib/utils';
 import { useArticles, useLawyers, usePracticeAreas } from '../api/content';
 import { AreaList } from '../components/AreaList';
 import { ArticleList } from '../components/ArticleList';
+import { Hero } from '../components/home/Hero';
+import { Journey } from '../components/home/Journey';
+import { OfficeBand } from '../components/home/OfficeBand';
 import { LawyerList } from '../components/LawyerList';
+import { SectionHead } from '../components/SectionHead';
 
 function Section({
   id,
-  title,
-  linkTo,
-  linkText,
+  head,
+  className,
   children,
 }: {
   id: string;
-  title: string;
-  linkTo: string;
-  linkText: string;
-  children: React.ReactNode;
+  head: ReactNode;
+  className?: string;
+  children: ReactNode;
 }) {
+  const reveal = useReveal<HTMLDivElement>();
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={`${id}-title`} className="type-heading">
-          {title}
-        </h2>
-        <Link to={linkTo} className="py-1 type-small text-primary underline underline-offset-4">
-          {linkText}
-        </Link>
+    <section aria-labelledby={id} className={className}>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-24 sm:px-6 sm:py-32">
+        <div {...reveal}>{head}</div>
+        {children}
       </div>
-      {children}
     </section>
   );
 }
 
 export function HomePage() {
+  const firm = useFirm();
   const { t } = useTranslation();
   const areas = usePracticeAreas();
   const lawyers = useLawyers({});
   const articles = useArticles(1, 3);
 
   usePageMeta({
-    description: t('public.home.metaDescription', { firm: FIRM.name, city: FIRM.city }),
+    description: t('public.home.metaDescription', { firm: firm.name, city: firm.city }),
   });
-  useJsonLd(legalServiceData(areas.data?.items.map((area) => area.name.en) ?? []));
+  useJsonLd(legalServiceData(firm, areas.data?.items.map((area) => area.name.en) ?? []));
 
   return (
-    <div className="flex flex-col gap-12">
-      <header className="flex max-w-prose flex-col items-start gap-4">
-        <h1 className="type-display">{t('public.home.title', { city: FIRM.city })}</h1>
-        <p className="type-lead text-muted-foreground">
-          {t('public.home.lead', { firm: FIRM.name })}
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg">
-            <Link to="/book">{t('public.bookConsultation')}</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link to="/lawyers">{t('public.home.browseLawyers')}</Link>
-          </Button>
-        </div>
-      </header>
+    <div className="flex flex-col">
+      <Hero />
 
       <Section
-        id="areas"
-        title={t('public.areas.title')}
-        linkTo="/practice-areas"
-        linkText={t('public.home.allAreas')}
+        id="areas-title"
+        head={
+          <SectionHead
+            id="areas-title"
+            number="01"
+            title={t('public.areas.title')}
+            ur={t('public.home.areasUr')}
+            link={{ to: '/practice-areas', text: t('public.home.allAreas') }}
+          />
+        }
       >
         <QueryState
+          fillScreen
           query={areas}
           loadingLabel={t('public.areas.loading')}
           errorMessage={t('public.areas.loadFailed')}
@@ -85,11 +79,20 @@ export function HomePage() {
         </QueryState>
       </Section>
 
+      <Journey />
+
       <Section
-        id="lawyers"
-        title={t('public.lawyersTitle')}
-        linkTo="/lawyers"
-        linkText={t('public.home.allLawyers')}
+        id="lawyers-title"
+        className="bg-secondary"
+        head={
+          <SectionHead
+            id="lawyers-title"
+            number="02"
+            title={t('public.lawyersTitle')}
+            ur={t('public.home.lawyersUr')}
+            link={{ to: '/lawyers', text: t('public.home.allLawyers') }}
+          />
+        }
       >
         <QueryState
           query={lawyers}
@@ -106,10 +109,17 @@ export function HomePage() {
       </Section>
 
       <Section
-        id="updates"
-        title={t('public.updates.title')}
-        linkTo="/legal-updates"
-        linkText={t('public.home.allUpdates')}
+        id="updates-title"
+        className={cn('bg-background')}
+        head={
+          <SectionHead
+            id="updates-title"
+            number="03"
+            title={t('public.updates.title')}
+            ur={t('public.home.updatesUr')}
+            link={{ to: '/legal-updates', text: t('public.home.allUpdates') }}
+          />
+        }
       >
         <QueryState
           query={articles}
@@ -124,6 +134,8 @@ export function HomePage() {
           {(page) => <ArticleList articles={page.items} />}
         </QueryState>
       </Section>
+
+      <OfficeBand />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { apiErrorSchema, userSchema } from '@casebridge/shared';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuditLogModel } from '../../audit/model.js';
+import { UserModel } from '../../users/model.js';
 import { SessionModel } from '../session.model.js';
 import { hashToken } from '../tokens.js';
 import { useTestDatabase } from '../../../test/db.js';
@@ -11,6 +12,7 @@ import {
   createUser,
   DAY,
   findSetCookie,
+  signIn,
   TEST_PASSWORD,
   TRUSTED_ORIGIN,
   useFakeClock,
@@ -150,5 +152,29 @@ describe('GET /auth/me', () => {
     const { data } = response.body as { data: { user: unknown } };
     expect(userSchema.strict().parse(data.user).id).toBe(user.id);
     expect(response.text).not.toMatch(/passwordHash|sessionVersion|failedLogins/);
+  });
+});
+
+describe('choosing a language', () => {
+  it('saves it on the account and records the change', async () => {
+    const user = await createUser({ role: 'client' });
+    const agent = await signIn(app, user);
+
+    const response = await agent.patch('/api/v1/auth/me/language').send({ language: 'ur' });
+
+    expect(response.status).toBe(200);
+    expect(
+      userSchema.parse((response.body as { data: { user: unknown } }).data.user),
+    ).toMatchObject({
+      language: 'ur',
+    });
+    expect((await UserModel.findById(user.id).lean())?.language).toBe('ur');
+    expect(await AuditLogModel.countDocuments({ action: 'user.update' })).toBe(1);
+  });
+
+  it('refuses a language the app does not have', async () => {
+    const agent = await signIn(app, await createUser({ role: 'client' }));
+
+    await agent.patch('/api/v1/auth/me/language').send({ language: 'fr' }).expect(400);
   });
 });

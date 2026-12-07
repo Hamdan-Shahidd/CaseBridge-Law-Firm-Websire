@@ -12,6 +12,7 @@ import { AppError } from '../../middleware/errors.js';
 import { audit } from '../audit/service.js';
 import { ConsultationModel } from '../bookings/model.js';
 import { CaseModel, nextCaseNumber } from '../cases/model.js';
+import { recordEvent } from '../cases/timeline.service.js';
 import { ClientModel } from '../clients/model.js';
 import type { Notifier } from '../notify/notifier.js';
 import { UserModel } from '../users/model.js';
@@ -159,6 +160,13 @@ export function createOpenCaseService(deps: { env: Env; notifier: Notifier }) {
           { session },
         );
         const created = opened as NonNullable<typeof opened>;
+        await recordEvent(session, {
+          caseId: created._id,
+          type: 'case_opened',
+          date: now,
+          visibleToClient: true,
+          createdBy: actor.id,
+        });
         await IntakeModel.updateOne(
           { _id: id },
           { caseId: created._id, clientId: party.client._id },

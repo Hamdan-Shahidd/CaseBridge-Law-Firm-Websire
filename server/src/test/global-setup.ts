@@ -1,5 +1,7 @@
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
+import { rm } from 'node:fs/promises';
 import type { TestProject } from 'vitest/node';
+import { TEST_STORAGE_DIR } from './storage-dir.js';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -14,5 +16,6 @@ export default async function setup(project: TestProject) {
 
   return async () => {
     await replSet.stop();
+    await rm(TEST_STORAGE_DIR, { recursive: true, force: true });
   };
 }

@@ -1,5 +1,6 @@
 import type { Language } from '@casebridge/shared';
 import Handlebars from 'handlebars';
+import { URDU_TEMPLATES } from './templates.ur.js';
 import { EmailTemplateModel } from './model.js';
 
 export const TEMPLATE_KEYS = [
@@ -13,6 +14,19 @@ export const TEMPLATE_KEYS = [
   'booking-reminder',
   'lawyer-booking',
   'lawyer-booking-changed',
+  'hearing-scheduled',
+  'hearing-changed',
+  'hearing-cancelled',
+  'hearing-reminder',
+  'lawyer-hearing-reminder',
+  'documents-requested',
+  'document-rejected',
+  'new-message',
+  'task-assigned',
+  'invoice-issued',
+  'payment-received',
+  'payment-refunded',
+  'booking-not-confirmed',
 ] as const;
 
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
@@ -24,9 +38,9 @@ export interface EmailTemplate {
 
 /**
  * Starting text for each email. Plain and factual (see the legal-content-rules skill).
- * Admins will be able to edit them in M9; Urdu versions come with G5.
+ * Admins can edit them. The Urdu text is in templates.ur.ts.
  */
-export const DEFAULT_TEMPLATES: Record<TemplateKey, EmailTemplate> = {
+const ENGLISH: Record<TemplateKey, EmailTemplate> = {
   invite: {
     subject: { en: 'Your {{appName}} account' },
     body: {
@@ -208,7 +222,253 @@ export const DEFAULT_TEMPLATES: Record<TemplateKey, EmailTemplate> = {
       ].join('\n'),
     },
   },
+  'hearing-scheduled': {
+    subject: { en: 'Hearing date for case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'A hearing has been entered in your case.',
+        '',
+        'Case: {{caseNumber}}, {{caseTitle}}',
+        'Date: {{when}}',
+        'Court: {{court}}',
+        'Purpose: {{purpose}}',
+        '',
+        'The attached file adds it to your calendar.',
+        '',
+        'If you have a question about this hearing, contact the office.',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'hearing-changed': {
+    subject: { en: 'New hearing date for case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'The date or time of a hearing in your case has changed.',
+        '',
+        'Case: {{caseNumber}}, {{caseTitle}}',
+        'Previous date: {{previousWhen}}',
+        'New date: {{when}}',
+        'Court: {{court}}',
+        'Purpose: {{purpose}}',
+        '',
+        'The attached file updates your calendar.',
+        '',
+        'If you have a question about this hearing, contact the office.',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'hearing-cancelled': {
+    subject: { en: 'Hearing cancelled for case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'The following hearing in your case will not take place.',
+        '',
+        'Case: {{caseNumber}}, {{caseTitle}}',
+        'Date: {{when}}',
+        'Court: {{court}}',
+        'Purpose: {{purpose}}',
+        '',
+        'The attached file updates your calendar.',
+        '',
+        'If you have a question about this hearing, contact the office.',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'hearing-reminder': {
+    subject: { en: 'Reminder: hearing for case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'This is a reminder of a hearing in your case.',
+        '',
+        'Case: {{caseNumber}}, {{caseTitle}}',
+        'Date: {{when}}',
+        'Court: {{court}}',
+        'Purpose: {{purpose}}',
+        '',
+        'If you have a question about this hearing, contact the office.',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'lawyer-hearing-reminder': {
+    subject: { en: 'Reminder: hearing in case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'This is a reminder of a hearing in a case assigned to you.',
+        '',
+        'Case: {{caseNumber}}, {{caseTitle}}',
+        'Client: {{clientNames}}',
+        'Date: {{when}}',
+        'Court: {{court}}',
+        'Purpose: {{purpose}}',
+        '',
+        'Open the case: {{appLink}}',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'documents-requested': {
+    subject: { en: 'Documents needed for case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'The office has asked you for these documents.',
+        '',
+        'Case: {{caseNumber}}, {{caseTitle}}',
+        '{{items}}',
+        '',
+        '{{dueLine}}',
+        'Sign in to send them: {{link}}',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'document-rejected': {
+    subject: { en: 'A document needs to be sent again, case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'The office could not accept a document you sent.',
+        '',
+        'Case: {{caseNumber}}, {{caseTitle}}',
+        'Document: {{item}}',
+        'Reason: {{reason}}',
+        '',
+        'Sign in to send it again: {{link}}',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  // The message itself stays in the app: email is not private enough for it.
+  'new-message': {
+    subject: { en: 'New message about case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        '{{senderName}} has sent a message about case {{caseNumber}}, {{caseTitle}}.',
+        '',
+        'Sign in to read it: {{link}}',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'task-assigned': {
+    subject: { en: 'A task for you, case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        '{{assignedBy}} has given you a task.',
+        '',
+        'Task: {{task}}',
+        'Case: {{caseNumber}}, {{caseTitle}}',
+        'Due: {{due}}',
+        'Priority: {{priority}}',
+        '',
+        'Your tasks: {{taskLink}}',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'invoice-issued': {
+    subject: { en: 'Invoice {{invoiceNumber}} for case {{caseNumber}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'Invoice {{invoiceNumber}} for case {{caseNumber}}, {{caseTitle}}, is ready.',
+        '',
+        'Amount: {{total}}',
+        'Due: {{due}}',
+        '',
+        'Sign in to see it: {{link}}',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'payment-received': {
+    subject: { en: 'Payment received: {{amount}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'We have received your payment of {{amount}} for {{reference}}.',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'payment-refunded': {
+    subject: { en: 'Refund of {{amount}}' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'A refund of {{amount}} for {{reference}} has been made. It may take a few working days to reach you.',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
+  'booking-not-confirmed': {
+    subject: { en: 'Your consultation could not be booked' },
+    body: {
+      en: [
+        'Hello {{name}},',
+        '',
+        'Your payment of {{amount}} arrived after the time you chose ({{when}}) was no longer free, so the consultation is not booked.',
+        '',
+        'The payment is being refunded. You can choose another time: {{link}}',
+        '',
+        '{{appName}}',
+      ].join('\n'),
+    },
+  },
 };
+
+export const DEFAULT_TEMPLATES = Object.fromEntries(
+  TEMPLATE_KEYS.map((key) => [
+    key,
+    {
+      subject: { en: ENGLISH[key].subject.en, ur: URDU_TEMPLATES[key].subject },
+      body: { en: ENGLISH[key].body.en, ur: URDU_TEMPLATES[key].body },
+    },
+  ]),
+) as Record<TemplateKey, EmailTemplate>;
+
+/** Marks each line right to left, so plain-text mail clients lay Urdu out from the right. */
+const RIGHT_TO_LEFT_MARK = '\u200F';
+const rightToLeft = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => (line ? `${RIGHT_TO_LEFT_MARK}${line}` : line))
+    .join('\n');
 
 const compiled = new Map<string, HandlebarsTemplateDelegate>();
 
@@ -228,18 +488,27 @@ export function renderTemplate(
   data: Record<string, unknown>,
   language: Language,
 ): { subject: string; text: string } {
-  const pick = (text: EmailTemplate['subject']) => (language === 'ur' && text.ur) || text.en;
-  return {
-    subject: compile(pick(template.subject))(data),
-    text: compile(pick(template.body))(data),
+  const render = (text: EmailTemplate['subject']) => {
+    const urdu = language === 'ur' && text.ur;
+    const filled = compile(urdu || text.en)(data);
+    return urdu ? rightToLeft(filled) : filled;
   };
+  return { subject: render(template.subject), text: render(template.body) };
 }
 
 /** The Admin's edited version if there is one, otherwise the default. */
 export async function loadTemplate(key: TemplateKey): Promise<EmailTemplate> {
   const stored = await EmailTemplateModel.findOne({ key }).lean();
-  if (stored?.subject && stored.body) return { subject: stored.subject, body: stored.body };
-  return DEFAULT_TEMPLATES[key];
+  if (!stored?.subject || !stored.body) return DEFAULT_TEMPLATES[key];
+  const original = DEFAULT_TEMPLATES[key];
+  // Rows saved before there was Urdu text have none at all. Unless an Admin changed the English,
+  // they get the app's Urdu. An Admin who emptied the Urdu stored `null`, which is respected.
+  const withUrdu = (part: 'subject' | 'body') => {
+    const text = stored[part]!;
+    const untouched = text.ur === undefined && text.en === original[part].en;
+    return { en: text.en, ur: untouched ? original[part].ur : text.ur };
+  };
+  return { subject: withUrdu('subject'), body: withUrdu('body') };
 }
 
 /** Adds missing default templates to the database, leaving edited ones alone. */

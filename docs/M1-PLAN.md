@@ -127,6 +127,7 @@ Script `npm run seed:admin -w @casebridge/server -- --email … --name …`:
 | intakes.decide (No conflict / Conflict found) | | | ✓ | | | — |
 | cases.read, case timeline | | via portal | ✓ | ✓ | ✓ | L assigned · S/A all |
 | cases.create, cases.update | | | ✓ | ✓ | ✓ | L assigned (update) |
+| cases.assign (change a case's lawyers) | | | | ✓ | ✓ | all |
 | cases.deactivate | | | | | ✓ | all |
 | caseNotes.read, caseNotes.write (internal) | | | ✓ | ✓ | ✓ | L assigned · S/A all |
 | hearings.read, hearings.write | | via portal (read) | ✓ | ✓ | ✓ | L assigned · S/A all |
@@ -142,10 +143,15 @@ Script `npm run seed:admin -w @casebridge/server -- --email … --name …`:
 | articles.publish | | | | | ✓ | — |
 | admin.users, practice areas, lawyer profiles, settings, email templates | | | | | ✓ | — |
 | auditLogs.read | | | | | ✓ | — |
-| ai.chat | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| ai.drafts (create) | | | ✓ | | | assigned |
+| ai.chat (public route) | ✓ | ✓ | ✓ | ✓ | ✓ | own conversation (cookie) |
+| chats.read | | | | ✓ | ✓ | — |
+| ai.drafts (create, read, edit, share) | | | ✓ | | | assigned |
 | ai.drafts.approve | | | ✓ | | | assigned |
-| payments.checkout | ✓ | ✓ | | | | own |
+| payments.checkout (a client: own invoices; a visitor pays for a booking on a public route) | ✓ | ✓ | | | | own |
+| billing.read, billing.write (time, fee agreements, invoices) | | | ✓ | ✓ | ✓ | L assigned · S/A all |
+| payments.read, payments.record (money received at the office) | | | | ✓ | ✓ | — |
+| payments.refund | | | | | ✓ | — |
+| reports.read | | | | ✓ | ✓ | — |
 | payments.webhook, /internal/* | Safepay signature / AI service token only | | | | | — |
 
 Four rows are my proposals, not stated in the spec; change them when reviewing: Staff managing availability, Lawyers reading enquiries, who writes articles, and Lawyers only for AI drafts.

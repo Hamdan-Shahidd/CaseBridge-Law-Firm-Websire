@@ -1,33 +1,26 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/content/PageHeader';
 import { useAuth } from '@/features/auth/auth-context';
+import { usePageMeta } from '@/lib/seo';
+import { AdminCounts } from '../components/AdminCounts';
+import { WorkDashboard } from '../components/WorkDashboard';
 
-/** Home for Lawyers, Staff and Admins: each role gets its own dashboard. Filled in by M11. */
-export function AppHomePage() {
+function Home({ role, name }: { role: 'lawyer' | 'staff' | 'admin'; name: string }) {
   const { t } = useTranslation();
-  const auth = useAuth();
-  if (auth.status !== 'authenticated' || auth.user.role === 'client') return null;
-  const { role, name } = auth.user;
+  const title = t(`dashboard.${role}.title`);
+  usePageMeta({ title, description: title, noIndex: true });
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-3xl font-semibold">{t(`dashboard.${role}.title`)}</h1>
-        <p className="text-muted-foreground" dir="auto">
-          {t('dashboard.welcome', { name })}
-        </p>
-      </div>
-      <Card>
-        <CardContent className="flex flex-col items-start gap-3">
-          <p className="text-sm text-muted-foreground">{t(`dashboard.${role}.plan`)}</p>
-          {role === 'admin' && (
-            <Link to="/app/admin/users" className="text-sm underline underline-offset-4">
-              {t('dashboard.admin.manageUsers')}
-            </Link>
-          )}
-        </CardContent>
-      </Card>
+      <PageHeader title={title} lead={t('dashboard.welcome', { name })} />
+      {role === 'admin' ? <AdminCounts /> : <WorkDashboard />}
     </div>
   );
+}
+
+/** Home for Lawyers, Staff and Admins: each role gets its own dashboard. */
+export function AppHomePage() {
+  const auth = useAuth();
+  if (auth.status !== 'authenticated' || auth.user.role === 'client') return null;
+  return <Home role={auth.user.role} name={auth.user.name} />;
 }

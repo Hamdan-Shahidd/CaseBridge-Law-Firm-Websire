@@ -1,13 +1,26 @@
 // Registers every Mongoose model, so tools that sync indexes see them all.
 export { ArticleModel } from './modules/articles/model.js';
 export { AuditLogModel } from './modules/audit/model.js';
+export { CaseEventModel } from './modules/cases/events.model.js';
 export { CaseModel, CounterModel } from './modules/cases/model.js';
+export { CaseNoteModel } from './modules/cases/notes.model.js';
+export { ChatSessionModel } from './modules/chat/model.js';
+export { DraftModel } from './modules/drafts/model.js';
+export { FaqModel } from './modules/faqs/model.js';
+export { CaseDocumentModel } from './modules/documents/model.js';
+export { DocumentRequestModel } from './modules/checklists/model.js';
+export { MessageModel } from './modules/messages/model.js';
+export { SettingsModel } from './modules/settings/model.js';
+export { TaskModel } from './modules/tasks/model.js';
+export { HearingModel } from './modules/hearings/model.js';
 export { ClientModel } from './modules/clients/model.js';
 export { IntakeModel } from './modules/intakes/model.js';
 export { LinkTokenModel } from './modules/auth/link.model.js';
 export { SessionModel } from './modules/auth/session.model.js';
 export { AvailabilityModel } from './modules/availability/model.js';
 export { ConsultationModel } from './modules/bookings/model.js';
+export { FeeAgreementModel, InvoiceModel, TimeEntryModel } from './modules/billing/model.js';
+export { PaymentModel, PaymentSettingsModel } from './modules/payments/model.js';
 export { EnquiryModel } from './modules/enquiries/model.js';
 export { LawyerProfileModel } from './modules/lawyers/model.js';
 export { EmailTemplateModel, NotificationModel } from './modules/notify/model.js';

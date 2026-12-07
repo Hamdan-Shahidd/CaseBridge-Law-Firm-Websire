@@ -4,12 +4,14 @@ import type {
   LoginRequest,
   SetPasswordRequest,
   User,
+  UpdateLanguage,
 } from '@casebridge/shared';
 import type { RequestHandler, Response } from 'express';
 import type { Env } from '../../config/env.js';
 import { clientInfo, validated } from '../../http/request-info.js';
 import { currentUser } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errors.js';
+import { audit } from '../audit/service.js';
 import { toUserDto } from '../users/dto.js';
 import { UserModel } from '../users/model.js';
 import { clearSessionCookies, readCookie, REFRESH_COOKIE, setSessionCookies } from './cookies.js';
@@ -43,6 +45,25 @@ export function createAuthController(env: Env, auth: AuthService) {
     me: (async (_req, res) => {
       const user = await UserModel.findById(currentUser(res).id).lean();
       if (!user) throw new AppError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');
+      res.json({ data: { user: toUserDto(user) } } satisfies ApiSuccessBody<{ user: User }>);
+    }) satisfies RequestHandler,
+
+    updateLanguage: (async (req, res) => {
+      const { language } = validated<UpdateLanguage>(res.locals, 'body');
+      const user = await UserModel.findByIdAndUpdate(
+        currentUser(res).id,
+        { language },
+        { returnDocument: 'after' },
+      ).lean();
+      if (!user) throw new AppError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');
+      await audit({
+        action: 'user.update',
+        entity: 'user',
+        userId: user._id,
+        entityId: user._id,
+        ip: clientInfo(req).ip,
+        meta: { fields: ['language'] },
+      });
       res.json({ data: { user: toUserDto(user) } } satisfies ApiSuccessBody<{ user: User }>);
     }) satisfies RequestHandler,
 

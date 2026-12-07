@@ -16,7 +16,7 @@ await connectDatabase(env.MONGODB_URI);
 try {
   const added = await seedContent();
   console.log(
-    `Added ${added.areas} practice areas, ${added.lawyers} lawyer profiles and ${added.articles} articles.`,
+    `Added ${added.areas} practice areas, ${added.lawyers} lawyer profiles, ${added.articles} articles and ${added.faqs} chat questions.`,
   );
 } finally {
   await disconnectDatabase();

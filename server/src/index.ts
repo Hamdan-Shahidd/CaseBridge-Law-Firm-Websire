@@ -5,11 +5,15 @@ import { connectDatabase, disconnectDatabase, isDatabaseUp } from './db/mongo.js
 import { startJobsWorker } from './jobs/worker.js';
 import { ConsultationModel } from './modules/bookings/model.js';
 import { CaseModel } from './modules/cases/model.js';
+import { DocumentRequestModel } from './modules/checklists/model.js';
 import { ClientModel } from './modules/clients/model.js';
+import { CaseDocumentModel } from './modules/documents/model.js';
 import { IntakeModel } from './modules/intakes/model.js';
+import { MessageModel } from './modules/messages/model.js';
 import { createSmtpMailer } from './modules/notify/mailer.js';
 import { createNotifier } from './modules/notify/notifier.js';
 import { ensureDefaultTemplates } from './modules/notify/templates.js';
+import { TaskModel } from './modules/tasks/model.js';
 import { startEmailWorker } from './modules/notify/worker.js';
 
 const env = loadEnv();
@@ -21,7 +25,16 @@ try {
   // Never take bookings before the unique index that prevents double booking exists.
   // The same for the rules that keep one client per account and one case per intake.
   await Promise.all(
-    [ConsultationModel, ClientModel, CaseModel, IntakeModel].map((model) => model.init()),
+    [
+      ConsultationModel,
+      ClientModel,
+      CaseModel,
+      IntakeModel,
+      CaseDocumentModel,
+      DocumentRequestModel,
+      MessageModel,
+      TaskModel,
+    ].map((model) => model.init()),
   );
 } catch (error) {
   logger.fatal(
@@ -29,6 +42,10 @@ try {
     'Could not connect to MongoDB. In development, run: docker compose up -d',
   );
   process.exit(1);
+}
+
+if (env.NODE_ENV === 'production' && env.STORAGE_DRIVER === 'local') {
+  logger.warn('Documents are on this disk, which many hosts erase. Set STORAGE_DRIVER=s3.');
 }
 
 const notifier = createNotifier({ env, logger, mailer: createSmtpMailer(env) });

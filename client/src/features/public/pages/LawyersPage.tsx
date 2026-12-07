@@ -6,15 +6,16 @@ import { QueryState } from '@/components/data/QueryState';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { FIRM } from '@/config/firm';
+import { useFirm } from '@/features/settings/api/settings';
 import { useLocalizedName } from '@/lib/localize';
 import { usePageMeta } from '@/lib/seo';
 import { LAWYERS_PER_PAGE, useLawyerCities, useLawyers, usePracticeAreas } from '../api/content';
 import { LawyerList } from '../components/LawyerList';
-import { PageHeader } from '@/components/content/PageHeader';
+import { PublicHeader } from '../components/PublicHeader';
 
 /** The directory. Filters live in the address, so a filtered list can be shared. */
 export function LawyersPage() {
+  const firm = useFirm();
   const { t } = useTranslation();
   const localize = useLocalizedName();
   const [params, setParams] = useSearchParams();
@@ -30,7 +31,7 @@ export function LawyersPage() {
 
   usePageMeta({
     title: t('public.lawyersTitle'),
-    description: t('lawyers.metaDescription', { firm: FIRM.name, city: FIRM.city }),
+    description: t('lawyers.metaDescription', { firm: firm.name, city: firm.city }),
   });
 
   const setFilter = (key: 'area' | 'city', value: string) => {
@@ -49,7 +50,7 @@ export function LawyersPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={t('public.lawyersTitle')} lead={t('lawyers.lead')} />
+      <PublicHeader title={t('public.lawyersTitle')} lead={t('lawyers.lead')} />
 
       <form
         role="search"

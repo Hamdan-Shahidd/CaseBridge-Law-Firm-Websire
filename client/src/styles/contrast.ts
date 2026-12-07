@@ -59,6 +59,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   text('Supporting text on a card', 'muted-foreground', 'card'),
   text('Supporting text and inactive tabs on muted', 'muted-foreground', 'muted'),
   text('Primary button', 'primary-foreground', 'primary'),
+  text('Gold button', 'metal-foreground', 'metal'),
   text('Links on the page', 'primary', 'background'),
   text('Links on a card', 'primary', 'card'),
   text('Secondary button', 'secondary-foreground', 'secondary'),
@@ -71,6 +72,10 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   text('Success alert and badge', 'success', 'success-muted'),
   text('Warning alert and badge', 'warning', 'warning-muted'),
   text('Info alert and badge', 'info', 'info-muted'),
+  text('Hearing change or deadline (Signal Rust)', 'signal', 'signal-muted'),
+  text('Signal Rust date on a card', 'signal', 'card'),
+  text('Signal Rust date on the page', 'signal', 'background'),
+  text('Gold Deep or Soft Gold text on the page', 'muted-foreground', 'background'),
   {
     label: 'Soft destructive button (10% tint)',
     foreground: 'destructive',
@@ -79,6 +84,12 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     minimum: 4.5,
   },
   { label: 'Field border on a card', foreground: 'input', background: 'card', minimum: 3 },
+  {
+    label: 'Bridge line and emblem strokes',
+    foreground: 'metal',
+    background: 'background',
+    minimum: 3,
+  },
   { label: 'Field border on the page', foreground: 'input', background: 'background', minimum: 3 },
   {
     label: 'Focus ring (50%) on the page',

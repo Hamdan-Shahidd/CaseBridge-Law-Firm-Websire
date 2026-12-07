@@ -15,6 +15,12 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 
+// Nor does it scroll: React Router's ScrollRestoration calls scrollTo on every page change.
+window.scrollTo = () => {};
+
+// Nor does it draw: the ink behind the home page's name simply stays off.
+HTMLCanvasElement.prototype.getContext = () => null;
+
 // Fail on any request a test did not mock.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 

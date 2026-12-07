@@ -30,6 +30,8 @@ export const PERMISSIONS = {
 
   'cases.read': CASE_TEAM,
   'cases.write': CASE_TEAM,
+  // Who is on a case decides who can see it, so Lawyers cannot change it.
+  'cases.assign': ['staff', 'admin'],
   'cases.deactivate': ['admin'],
   'caseNotes.read': CASE_TEAM,
   'caseNotes.write': CASE_TEAM,
@@ -46,11 +48,24 @@ export const PERMISSIONS = {
 
   'portal.read': ['client'],
   'payments.checkout': ['client'],
+  // Time, fee agreements and invoices of a case. Lawyers: only the cases they are on.
+  'billing.read': CASE_TEAM,
+  'billing.write': CASE_TEAM,
+  // Seeing the money across the firm, and recording what the office received itself.
+  'payments.read': ['staff', 'admin'],
+  'payments.record': ['staff', 'admin'],
+  // Money going out.
+  'payments.refund': ['admin'],
+  'reports.read': ['staff', 'admin'],
 
   'articles.write': CASE_TEAM,
   'articles.publish': ['admin'],
 
+  // Drafting is legal work product, so Lawyers only, on the cases they are assigned to.
   'ai.drafts': ['lawyer'],
+  'ai.drafts.approve': ['lawyer'],
+  // Reading what visitors asked the chatbot and what it answered.
+  'chats.read': ['staff', 'admin'],
 
   'admin.users': ['admin'],
   'admin.content': ['admin'],

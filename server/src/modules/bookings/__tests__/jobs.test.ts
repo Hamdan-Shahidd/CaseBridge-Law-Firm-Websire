@@ -10,7 +10,7 @@ import {
   VISITOR,
 } from '../../../test/booking.js';
 import { useTestDatabase } from '../../../test/db.js';
-import { browser, createTestContext } from '../../../test/helpers.js';
+import { browser, createTestContext, silentLogger } from '../../../test/helpers.js';
 import { runDueJobs } from '../../../jobs/run-due-jobs.js';
 import { AvailabilityModel } from '../../availability/model.js';
 import { ConsultationModel } from '../model.js';
@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 const run = async () => {
-  const result = await runDueJobs({ env, notifier });
+  const result = await runDueJobs({ env, notifier, logger: silentLogger });
   await notifier.idle();
   return result;
 };
@@ -131,7 +131,9 @@ describe('POST /internal/jobs/run', () => {
   it('runs the jobs for the holder of the secret, without an Origin', async () => {
     const response = await request(app).post(URL).set('x-jobs-secret', SECRET).expect(200);
 
-    expect(response.body).toEqual({ data: { expiredHolds: 0, reminders: 0 } });
+    expect(response.body).toEqual({
+      data: { expiredHolds: 0, expiredPayments: 0, reminders: 0, hearingReminders: 0 },
+    });
   });
 
   it('refuses a missing or wrong secret', async () => {

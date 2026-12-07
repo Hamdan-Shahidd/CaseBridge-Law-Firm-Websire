@@ -91,6 +91,7 @@ describe('booking a consultation', () => {
         email: 'sana@example.test',
         summary: 'A question about a rented shop.',
         createAccount: false,
+        language: 'en',
         holdToken: HOLD_TOKEN,
       },
     ]);

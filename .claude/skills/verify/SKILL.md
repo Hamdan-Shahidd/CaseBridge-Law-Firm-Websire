@@ -21,10 +21,11 @@ From the repo root. Run every step even if an earlier one fails, so one report s
 | 6   | Python formatting       | `uv run --directory ai-service ruff format --check .` |
 | 7   | Python types            | `uv run --directory ai-service pyright`               |
 | 8   | Python tests            | `uv run --directory ai-service pytest`                |
+| 9   | Browser journeys        | `npm run test:e2e`                                    |
 
 If dependencies changed or a command is missing, run `npm install` and `uv sync --directory ai-service` first.
 
-No check needs Docker yet. If a test starts needing the database or Mailpit, run `docker compose up -d` and say so in this file.
+Only step 9 needs Docker: run `docker compose up -d` first. It starts its own AI service (port 8100, demo bot, no key), API (port 4100) and web app (port 5174) on a separate database, and locally drives the installed Google Chrome.
 
 ## When something fails
 
@@ -52,6 +53,7 @@ Give the result of each step, with test counts:
 6 ruff format    pass
 7 pyright        pass
 8 pytest         pass  (4)
+9 journeys       pass  (5)
 ```
 
-Say "everything passes" only when all eight ran and passed. If a step failed or was not run, name it and show the relevant output. Mention warnings once, without treating them as failures.
+Say "everything passes" only when all nine ran and passed. If a step failed or was not run, name it and show the relevant output. Mention warnings once, without treating them as failures.

@@ -9,38 +9,68 @@ The live reference is `/styleguide` (development builds, or `VITE_SHOW_STYLEGUID
 
 ## Look
 
-Calm, plain and easy to read on a cheap phone, for a Pakistani law firm. Indus indigo on marble white; borders rather than shadows; no scales, gavels, columns, gold or warm cream. The one flourish is `<StampBand />` (a stamp-paper guilloche) under the site header; add no other decoration.
+An editorial look for a Pakistani law firm, still easy to read on a cheap phone: navy, gold and cream; Fraunces headings over Inter; light sections alternate with full-width dark ones; borders rather than shadows. The type and the bridge motifs come from the CaseBridge Brand Guidelines v1.0; the colours were changed on 2026-12-05 (see `docs/PLAN.md`).
+
+The brand's signature pieces live in `client/src/components/brand/`. Reuse them rather than adding new decoration:
+
+- `Emblem`: the shield and bridge. `draw` strokes it in.
+- `BridgeLine`: the deck and piers under section heads and page headers. It draws when its `useReveal` parent shows, or at once inside `.draw-now`.
+- `Seal`: the turning ring of words in the home hero.
+- `lattice` (utility): the faint 14px grid on dark bands.
+- The hero photograph is `client/public/images/hero-islamabad.webp`; its sky is continued by `.hero-dawn` in `index.css`. The story of a matter is `features/public/components/home/Journey.tsx` with its three.js stage in `home/story/stage.ts`: load three.js only by dynamic import, and keep a plain fallback for reduced motion and missing WebGL.
+- `ReachingBridge`: two halves of a Mughal-arched bridge reaching for each other (footer).
+- `ThemeToggle`: light and dark. The choice is stored by `src/lib/theme.ts` and applied before first paint by a script in `index.html`; until someone chooses, the device decides.
+
+Public page parts are in `features/public/components/`: `PublicHeader` (the dark band that opens every inner public page, in place of `PageHeader`), `SectionHead`, `SiteFooter` and the `home/` sections. Signed-in pages keep `PageHeader`.
 
 ## Colour
 
 Tokens live in `client/src/index.css` (`:root` and `.dark`); every final value, light and dark, is listed in [tokens.md](tokens.md). Use their classes only; no hex values or Tailwind palette classes (`bg-slate-100`).
 
-- `background` (marble) for the page; `card` (white) for cards, the header and dialogs.
-- `foreground` (ink) for text; `muted-foreground` for supporting text.
-- `primary` (Indus indigo, `#283680`) for actions and links; `secondary`, `accent`, `muted` are indigo tints.
-- `success`, `warning`, `info`, `destructive`: status text, each on its `-muted` fill.
-- `border` for dividers, `input` for field borders, `ring` for focus.
+- `background` (White, `#e8e7e6`) for the page; `card` for cards and dialogs.
+- `foreground` (ink) for text; `muted-foreground` (warm grey on light, sand on dark) for supporting text and labels.
+- `primary` (navy `#14284b`; gold `#d2ae68` on dark) for the one main action and links; `secondary` and `muted` are cream, `accent` a pale blue. `Button variant="gold"` (`bg-metal`, `text-metal-foreground`) for a call to action over pictures, as in the hero.
+- `success`, `warning`, `info`, `destructive`: green, amber, blue and red status text, each on its `-muted` fill, always with words beside the colour.
+- `signal` (Signal Rust): the only accent, and only for a moved hearing, an overdue item or a deadline. Use `<Badge variant="signal">` or `text-signal`; nothing else may be rust.
+- `metal` for bridge lines and emblem strokes; `border` for dividers, `input` for field borders, `ring` for focus.
+- Add `dark` to a section to give it the dark tokens (the header, hero and footer do); add `ink` as well for Ink Black.
 
 A new colour means a token in both `:root` and `.dark`, registered in `@theme`, plus its pairings in `src/styles/contrast.ts`. The contrast test fails the build below WCAG 2.2 AA (4.5:1 text, 3:1 field borders and focus ring).
 
 ## Type and spacing
 
-One family, Atkinson Hyperlegible Next (it keeps I/l/1 and O/0 apart in case and CNIC numbers). Urdu uses Gulzar (Nastaliq) automatically, with 1.6x line height, for a page or any element with `lang="ur"`.
+Fraunces speaks (headings), Inter works (everything tapped, typed or read in a flow). Under `lang="ur"` the body switches to Noto Naskh Arabic and display headings to Noto Nastaliq Urdu, with taller lines. No other family.
 
-| Use                          | Class             | Size / line      |
-| ---------------------------- | ----------------- | ---------------- |
-| Public page hero only        | `type-display`    | 48/56 (36 phone) |
-| Page title, one `h1`         | `type-title`      | 36/44 (28 phone) |
-| Section (`h2`)               | `type-heading`    | 24/32            |
-| Group in a section (`h3`)    | `type-subheading` | 21/28            |
-| Summary sentence             | `type-lead`       | 18/28            |
-| Running text, fields         | `type-body`       | 16/24            |
-| Supporting text, table cells | `type-small`      | 14/20            |
-| Timestamps, fine print       | `type-caption`    | 12/16            |
+| Use                          | Class             | Font     |
+| ---------------------------- | ----------------- | -------- |
+| Home hero only               | `type-display`    | Fraunces |
+| Page title, one `h1`         | `type-title`      | Fraunces |
+| Section (`h2`)               | `type-heading`    | Fraunces |
+| Group or list item (`h3`)    | `type-subheading` | Fraunces |
+| Summary sentence             | `type-lead`       | Inter    |
+| Running text, fields         | `type-body`       | Inter    |
+| Supporting text, table cells | `type-small`      | Inter    |
+| Timestamps, fine print       | `type-caption`    | Inter    |
+| Kickers and section labels   | `type-label`      | Inter    |
+| The firm name                | `type-wordmark`   | Fraunces |
+| An Urdu word beside a title  | `type-nastaliq`   | Nastaliq |
 
-Add `type-figures` where numbers line up. Sentence case everywhere; no all-caps labels. Text columns stay within `max-w-prose`.
+Sizes are in [tokens.md](tokens.md). Add `type-figures` where numbers line up. Sentence case for headings, buttons and text; caps only through `type-label` and `type-wordmark`. Italic Fraunces is for numerals and the tagline. Text columns stay within `max-w-prose`.
 
-Spacing is the 4px grid: `gap-2`–`gap-4` inside a component, `gap-6` between groups, `gap-10`–`gap-14` between page sections. Pages sit in `RootLayout`'s `max-w-5xl` column with `px-4 sm:px-6`. Radii grow with size: badges `rounded-sm`, controls `rounded-lg`, cards and dialogs `rounded-xl`.
+Spacing is the 4px grid: `gap-2`–`gap-4` inside a component, `gap-6` between groups, `gap-10`–`gap-14` between page sections. Public pages sit in a `max-w-6xl` column (the home page is full-bleed), signed-in pages in `max-w-5xl`, both with `px-4 sm:px-6`. Corners are nearly square (`--radius` 0.2rem).
+
+## Motion
+
+Purposeful and quiet: things rise, fade and draw; nothing bounces or loops for attention except the slow marquee and the hero seal. Helpers are in `client/src/lib/motion.ts`:
+
+- `useReveal()`: spread on a section; it switches `data-reveal` from `hidden` to `shown` the first time it scrolls into view. Children with `data-stagger` (and a `--i` index) rise in turn; `data-draw` children draw.
+- `animate-rise` and `animate-line-in` with `--i` and `--delay` for things that move on load. Wait `introDelay()` before the first motion on a page, so it does not play under the intro screen.
+- `useScrolled()` for the header that tightens.
+- The intro screen is static HTML in `client/index.html`; `finishIntro()` lifts it. It plays once a visit and never with reduced motion.
+
+Every new animation needs a `prefers-reduced-motion` rule in `index.css` that shows its end state. Content is never hidden from someone who cannot see the motion.
+
+Whole-card links: make the title the `<Link>`, with `after:absolute after:inset-0` and `relative` on the card, so the card is clickable but the link's name is only the title.
 
 ## Components
 
@@ -78,7 +108,7 @@ The dry run lists new packages and files it would overwrite. Keep an existing co
 Variants:
 
 - `Button`: `default` for the one main action; `secondary`, `outline`, `ghost`, `link`; `destructive-soft` for a risky row action; solid `destructive` only for the final "yes" in an `alert-dialog`. Sizes are 28–44px; use `size="lg"` (44px) for the main action on phones.
-- `Badge` and `Alert`: `success`, `warning`, `info`, `destructive`, plus `secondary`/`outline` for neutral states. Users: Active `success`, Invited `info`, Deactivated `outline`.
+- `Badge` and `Alert`: `success`, `warning`, `info`, `destructive`, plus `secondary`/`outline` for neutral states. `Badge` also has `signal`, for overdue items and moved hearings only. Users: Active `success`, Invited `info`, Deactivated `outline`.
 - Toasts: `toast.success('…')` from `sonner`; the `<Toaster />` is in `RootLayout`.
 
 Feature code goes in `client/src/features/<module>/{api,components,pages}`. Routes are in `app/routes.ts`; load each area's pages with the route `lazy` property so the first page stays small.
@@ -132,6 +162,7 @@ Feature code goes in `client/src/features/<module>/{api,components,pages}`. Rout
 ## Words and languages
 
 - No literal strings in components. Add a key to `i18n/locales/en.json` and use `t()`; a missing key is a type error.
+- Add every new key to `i18n/locales/ur.json` too: a test fails if the keys or `{{placeholders}}` differ. The switch is `LanguageToggle`; change language only through `setLanguage()` in `i18n/language.ts`.
 - Do not build sentences from pieces; use interpolation, because Urdu word order differs.
 - Public copy also follows the `legal-content-rules` skill. The "not legal advice" disclaimer stays on every page.
 - Show dates and times in Asia/Karachi.

@@ -8,7 +8,7 @@ import { formatDay, formatTime } from '@/lib/dates';
 import { CONSULTATIONS_PER_PAGE, useConsultations } from '../api/team';
 import { ConsultationStatusBadge } from './ConsultationStatusBadge';
 
-/** A client's consultation history, newest filters aside: everything booked with their email. */
+/** A client's consultation history, newest first: everything booked with their email. */
 export function MyConsultations() {
   const { t, i18n } = useTranslation();
   const [page, setPage] = useState(1);
@@ -45,6 +45,9 @@ export function MyConsultations() {
                   </span>
                   <span className="type-small text-muted-foreground" dir="auto">
                     {consultation.lawyerName}
+                  </span>
+                  <span className="type-small text-muted-foreground">
+                    {t(consultation.mode === 'online' ? 'portal.online' : 'portal.inPerson')}
                   </span>
                 </div>
                 <ConsultationStatusBadge consultation={consultation} />

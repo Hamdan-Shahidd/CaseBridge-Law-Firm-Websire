@@ -9,3 +9,14 @@ export function summarize(text: string, max = 160): string {
   const cut = flat.slice(0, max);
   return `${cut.slice(0, cut.lastIndexOf(' ') || max)}…`;
 }
+
+/** Up to two initials, from any script. */
+export function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => [...word][0] ?? '')
+    .join('')
+    .toUpperCase();
+}

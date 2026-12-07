@@ -14,8 +14,8 @@ export function startJobsWorker(
     if (running) return;
     running = true;
     try {
-      const result = await runDueJobs(deps);
-      if (result.reminders > 0) logger.info(result, 'Ran due jobs');
+      const result = await runDueJobs({ ...deps, logger });
+      if (result.reminders + result.hearingReminders > 0) logger.info(result, 'Ran due jobs');
     } catch (error) {
       logger.error({ err: error }, 'Due jobs failed');
     } finally {

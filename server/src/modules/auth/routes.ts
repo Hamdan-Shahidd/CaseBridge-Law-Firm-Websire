@@ -2,6 +2,7 @@ import {
   forgotPasswordRequestSchema,
   loginRequestSchema,
   setPasswordRequestSchema,
+  updateLanguageSchema,
 } from '@casebridge/shared';
 import type { Env } from '../../config/env.js';
 import { route, type RouteDefinition } from '../../http/routes.js';
@@ -38,6 +39,13 @@ export function authRoutes(deps: { env: Env; notifier: Notifier }): RouteDefinit
     // Public so that signing out still works after the access token has expired.
     route('post', `${base}/logout`, { public: true }, controller.logout),
     route('get', `${base}/me`, { permission: 'auth.session' }, controller.me),
+    route(
+      'patch',
+      `${base}/me/language`,
+      { permission: 'auth.session' },
+      validate({ body: updateLanguageSchema }),
+      controller.updateLanguage,
+    ),
     route(
       'post',
       `${base}/forgot-password`,

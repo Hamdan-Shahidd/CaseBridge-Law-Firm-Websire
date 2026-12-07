@@ -8,8 +8,8 @@ import type { Request, RequestHandler, Response } from 'express';
 import { validated } from '../../http/request-info.js';
 import { idOf, roleActorOf, send } from '../../http/respond.js';
 import { currentUser } from '../../middleware/auth.js';
-import { AppError } from '../../middleware/errors.js';
 import type { BookingService } from './service.js';
+import { createSignedInClient } from './signed-in.js';
 import type { ConsultationActor, ConsultationService } from './team.service.js';
 
 export function createBookingController(deps: {
@@ -19,20 +19,7 @@ export function createBookingController(deps: {
 }) {
   const { bookings, consultations, requireAuth } = deps;
 
-  /**
-   * The id of a signed-in client making a booking. Booking needs no account, so a missing or
-   * expired session simply means "a visitor".
-   */
-  async function signedInClient(req: Request, res: Response): Promise<string | undefined> {
-    try {
-      await requireAuth(req, res, () => {});
-    } catch (error) {
-      if (error instanceof AppError) return undefined;
-      throw error;
-    }
-    const user = currentUser(res);
-    return user.role === 'client' ? user.id : undefined;
-  }
+  const signedInClient = createSignedInClient(requireAuth);
 
   const teamActor = (req: Request, res: Response): ConsultationActor => ({
     ...roleActorOf(req, res),

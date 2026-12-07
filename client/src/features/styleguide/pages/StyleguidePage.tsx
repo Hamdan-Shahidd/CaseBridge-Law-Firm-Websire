@@ -7,7 +7,6 @@
 import {
   CircleCheckIcon,
   EllipsisIcon,
-  FileTextIcon,
   FolderOpenIcon,
   InfoIcon,
   OctagonXIcon,
@@ -17,7 +16,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { StampBand } from '@/components/brand/StampBand';
+import { BridgeLine } from '@/components/brand/BridgeLine';
+import { Emblem } from '@/components/brand/Emblem';
+import { Seal } from '@/components/brand/Seal';
 import { FormField } from '@/components/form/FormField';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
@@ -265,8 +266,8 @@ export function StyleguidePage() {
         <div className="flex max-w-prose flex-col gap-2">
           <h1 className="type-title">CaseBridge design system</h1>
           <p className="type-lead text-muted-foreground">
-            Calm, plain and easy to read on a cheap phone. Indus indigo on marble white, one
-            typeface built for legibility, and the stamp-paper band as the single flourish.
+            Engraved minimalism, from the CaseBridge Brand Guidelines v1.0: Soft Gold on Dark Grey,
+            Inkstone on warm White, Fraunces for headings and Inter for everything used.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -364,7 +365,7 @@ export function StyleguidePage() {
       <Section
         id="type"
         title="Type"
-        intro="Atkinson Hyperlegible Next for all Latin text: it was drawn so that I, l and 1, and O and 0, can't be confused, which matters for case and CNIC numbers. Urdu falls back to Gulzar, a Nastaliq face, with taller lines. Use the type-* classes, not raw text sizes."
+        intro="Fraunces speaks (every heading), Inter works (everything tapped, typed or read in a flow), Noto Naskh Arabic carries Urdu text and Noto Nastaliq Urdu its display lines, with taller lines for both. Use the type-* classes, not raw text sizes."
       >
         <div className="flex flex-col divide-y rounded-xl border bg-card">
           {(
@@ -519,7 +520,7 @@ export function StyleguidePage() {
         <Specimen label="Variants and what they mean">
           <Badge variant="success">Active</Badge>
           <Badge variant="info">Invited</Badge>
-          <Badge variant="warning">Hearing postponed</Badge>
+          <Badge variant="signal">Hearing postponed</Badge>
           <Badge variant="destructive">Rejected</Badge>
           <Badge variant="secondary">On hold</Badge>
           <Badge variant="outline">Deactivated</Badge>
@@ -858,17 +859,18 @@ export function StyleguidePage() {
       <Section
         id="signature"
         title="Signature"
-        intro="A guilloche band like the security border on Pakistani stamp paper: something every client recognises from official documents, without scales, gavels or columns. It appears once per page, under the site header. Nothing else gets decoration."
+        intro="The Bridge-Shield, the Bridge Line and the seal. Soft Gold strokes on dark fields, Dark Grey on light. The line always spans its container, never carries text, and appears once between sections."
       >
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <div className="flex items-center gap-3 px-4 py-3">
-            <FileTextIcon className="size-5 text-primary" aria-hidden="true" />
-            <span className="type-subheading">CaseBridge</span>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="dark flex flex-col items-center gap-6 bg-background p-8 text-foreground">
+            <Emblem draw className="w-16 text-metal" />
+            <p className="type-wordmark text-xl">CaseBridge</p>
+            <BridgeLine />
           </div>
-          <StampBand />
-          <p className="px-4 py-3 type-small text-muted-foreground">
-            The band uses the stamp token: indigo in light mode, pale indigo in dark mode.
-          </p>
+          <div className="flex flex-col items-center gap-6 border bg-card p-8">
+            <Seal words="CaseBridge • Client portal" className="w-44" />
+            <BridgeLine dense />
+          </div>
         </div>
       </Section>
     </div>

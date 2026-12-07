@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import type { z } from 'zod';
 import { QueryState } from '@/components/data/QueryState';
 import { useApiErrorMessage, useErrorText } from '@/components/form/errors';
@@ -110,11 +111,16 @@ export function OpenCasePanel({ intake, unsaved }: { intake: Intake; unsaved: bo
         <AlertTitle>
           {t('intakes.opened', { number: intake.case.caseNumber })} <bdi>{intake.case.title}</bdi>
         </AlertTitle>
-        {open.data && (
-          <AlertDescription>
-            {t(`intakes.invite.${open.data.invite}`)} <bdi>{intake.client.email}</bdi>
-          </AlertDescription>
-        )}
+        <AlertDescription>
+          {open.data && (
+            <p>
+              {t(`intakes.invite.${open.data.invite}`)} <bdi>{intake.client.email}</bdi>
+            </p>
+          )}
+          <Link to={`/app/cases/${intake.case.id}`} className="inline-block py-1">
+            {t('cases.view')}
+          </Link>
+        </AlertDescription>
       </Alert>
     );
   }

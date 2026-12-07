@@ -14,12 +14,17 @@ import { createRateLimiter } from '../../middleware/rate-limit.js';
 import { validate } from '../../middleware/validate.js';
 import type { Notifier } from '../notify/notifier.js';
 import { createBookingController } from './controller.js';
+import type { BookingCharges } from './hooks.js';
 import { createBookingService } from './service.js';
 import { createConsultationService } from './team.service.js';
 
 const WINDOW_MS = 15 * 60_000;
 
-export function bookingRoutes(deps: { env: Env; notifier: Notifier }): RouteDefinition[] {
+export function bookingRoutes(deps: {
+  env: Env;
+  notifier: Notifier;
+  charges?: BookingCharges;
+}): RouteDefinition[] {
   const controller = createBookingController({
     bookings: createBookingService(deps),
     consultations: createConsultationService(deps),

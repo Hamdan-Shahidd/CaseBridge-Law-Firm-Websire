@@ -3,11 +3,12 @@ import {
   type ForgotPasswordRequest,
   type LoginRequest,
   type SetPasswordRequest,
+  type UpdateLanguage,
   type User,
 } from '@casebridge/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { ApiError, apiGet, apiPost } from '@/lib/api';
+import { ApiError, apiGet, apiPatch, apiPost } from '@/lib/api';
 import { browser } from '@/lib/browser';
 
 export const meQueryKey = ['auth', 'me'] as const;
@@ -44,6 +45,18 @@ export const useAcceptInvite = () =>
   useSignInMutation<SetPasswordRequest>('/api/v1/auth/accept-invite');
 export const useResetPassword = () =>
   useSignInMutation<SetPasswordRequest>('/api/v1/auth/reset-password');
+
+/** Saves the signed-in person's language, which their emails are written in. */
+export function useSaveLanguage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: UpdateLanguage) =>
+      (await apiPatch('/api/v1/auth/me/language', input, userResponseSchema)).user,
+    onSuccess: (user) => {
+      queryClient.setQueryData(meQueryKey, user);
+    },
+  });
+}
 
 export function useForgotPassword() {
   return useMutation({

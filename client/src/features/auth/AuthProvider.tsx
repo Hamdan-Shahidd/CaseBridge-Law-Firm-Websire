@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
+import { currentLanguage, setLanguage, storedLanguage } from '@/i18n/language';
 import { onSessionExpired } from '@/lib/api';
 import { meQueryKey, useMe } from './api/auth';
 import { AuthContext, type AuthState } from './auth-context';
@@ -17,6 +18,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }),
     [queryClient],
   );
+
+  // Until someone chooses on this device, a signed-in person sees their account's language.
+  const accountLanguage = me.data?.language;
+  useEffect(() => {
+    if (!accountLanguage || storedLanguage() || accountLanguage === currentLanguage()) return;
+    void setLanguage(accountLanguage, { remember: false });
+  }, [accountLanguage]);
 
   let state: AuthState;
   if (me.isPending) state = { status: 'loading', user: null };

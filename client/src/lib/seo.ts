@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
-import { FIRM, SITE_URL } from '@/config/firm';
+import type { Settings } from '@casebridge/shared';
+import { SITE_URL } from '@/config/firm';
+import { useFirm } from '@/features/settings/api/settings';
 
 interface PageMeta {
   /** Shown before the firm's name in the tab and in search results. Omit on the home page. */
@@ -39,9 +41,10 @@ function upsert(
  */
 export function usePageMeta({ title, description, noIndex = false }: PageMeta): void {
   const { pathname } = useLocation();
+  const { name } = useFirm();
 
   useEffect(() => {
-    const fullTitle = title ? `${title} | ${FIRM.name}` : FIRM.name;
+    const fullTitle = title ? `${title} | ${name}` : name;
     const url = `${SITE_URL}${pathname}`;
     const previousTitle = document.title;
     document.title = fullTitle;
@@ -63,8 +66,12 @@ export function usePageMeta({ title, description, noIndex = false }: PageMeta): 
       document.title = previousTitle;
       restore.forEach((undo) => undo());
     };
-  }, [title, description, noIndex, pathname]);
+  }, [title, description, noIndex, pathname, name]);
 }
+
+const COUNTRY = 'PK';
+/** schema.org's short names, Monday first. */
+const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
 /** Adds schema.org structured data to the page while it is shown. */
 export function useJsonLd(data: Record<string, unknown>): void {
@@ -83,19 +90,24 @@ export function useJsonLd(data: Record<string, unknown>): void {
  * The schema.org description of the firm. Facts only: no ratings, reviews or claims
  * (legal-content-rules).
  */
-export function legalServiceData(areaNames: string[]): Record<string, unknown> {
+export function legalServiceData(firm: Settings, areaNames: string[]): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'LegalService',
-    name: FIRM.name,
+    name: firm.name,
     url: SITE_URL,
-    email: FIRM.email,
-    areaServed: FIRM.city,
+    email: firm.email,
+    ...(firm.phone && { telephone: firm.phone }),
+    areaServed: firm.city,
     address: {
       '@type': 'PostalAddress',
-      addressLocality: FIRM.city,
-      addressCountry: FIRM.country,
+      ...(firm.address && { streetAddress: firm.address }),
+      addressLocality: firm.city,
+      addressCountry: COUNTRY,
     },
+    ...(firm.officeHours.length > 0 && {
+      openingHours: firm.officeHours.map((d) => `${WEEKDAYS[d.day - 1]} ${d.open}-${d.close}`),
+    }),
     ...(areaNames.length > 0 && { knowsAbout: areaNames }),
   };
 }

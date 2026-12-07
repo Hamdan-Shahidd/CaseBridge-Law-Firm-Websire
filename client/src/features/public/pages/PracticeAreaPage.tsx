@@ -10,7 +10,7 @@ import { useLocalizedName } from '@/lib/localize';
 import { usePageMeta } from '@/lib/seo';
 import { useLawyers, usePracticeArea } from '../api/content';
 import { LawyerList } from '../components/LawyerList';
-import { PageHeader } from '@/components/content/PageHeader';
+import { PublicHeader } from '../components/PublicHeader';
 import { summarize } from '../text';
 
 function AreaContent({ area }: { area: PublicPracticeArea }) {
@@ -23,7 +23,7 @@ function AreaContent({ area }: { area: PublicPracticeArea }) {
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col items-start gap-6">
-        <PageHeader title={name} />
+        <PublicHeader title={name} />
         <Prose text={area.description} />
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">

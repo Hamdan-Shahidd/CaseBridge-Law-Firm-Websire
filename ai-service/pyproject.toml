@@ -5,6 +5,9 @@ description = "AI features for CaseBridge: chatbot and document drafting."
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.165.0",
+    "google-genai>=3.6.1",
+    "httpx2>=2.16.2",
+    "jinja2>=3.1.6",
     "pydantic-settings>=2.16.3",
     "uvicorn[standard]>=0.54.0",
 ]
@@ -13,6 +16,8 @@ dependencies = [
 testpaths = ["tests"]
 pythonpath = ["."]
 filterwarnings = ["error"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 100
@@ -24,6 +29,8 @@ select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S"]
 [tool.ruff.lint.per-file-ignores]
 # pytest uses plain assert statements.
 "tests/**" = ["S101"]
+# Long regular expressions read better on one line each.
+"app/guardrails/advice.py" = ["E501"]
 
 [tool.pyright]
 include = ["app", "tests"]
@@ -37,5 +44,6 @@ dev = [
     "httpx2>=2.16.2",
     "pyright[nodejs]>=1.1.414",
     "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
 ]

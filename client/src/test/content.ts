@@ -1,9 +1,10 @@
 /** Made-up public website data and handlers for tests. */
-import type {
-  PublicArticle,
-  PublicLawyer,
-  PublicLawyerSummary,
-  PublicPracticeArea,
+import {
+  DEFAULT_SETTINGS,
+  type PublicArticle,
+  type PublicLawyer,
+  type PublicLawyerSummary,
+  type PublicPracticeArea,
 } from '@casebridge/shared';
 import { http, HttpResponse } from 'msw/http';
 
@@ -46,6 +47,43 @@ export const page = <T>(items: T[], total = items.length) =>
 
 export const notFound = () =>
   HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'Not found.' } }, { status: 404 });
+
+const none = { total: 0, items: [] };
+const ok = (data: unknown) => () => HttpResponse.json({ data });
+
+/** What every page of the app may ask for, answered with "nothing yet". */
+export const appHandlers = [
+  // Online payment is off unless a test turns it on.
+  http.get('*/api/v1/public/payments/terms', () =>
+    HttpResponse.json({
+      data: {
+        online: false,
+        demo: false,
+        booking: { required: false, charge: 'none', fee: 0, amountDue: 0 },
+      },
+    }),
+  ),
+  http.get('*/api/v1/public/settings', ok({ settings: DEFAULT_SETTINGS })),
+  http.get('*/api/v1/notifications/unread-count', ok({ unread: 0 })),
+  http.get(
+    '*/api/v1/dashboard/work',
+    ok({
+      todaysHearings: none,
+      consultations: none,
+      overdueTasks: none,
+      documentsToReview: none,
+      newEnquiries: none,
+    }),
+  ),
+  http.get(
+    '*/api/v1/dashboard/admin',
+    ok({ openCases: 0, consultationsThisMonth: 0, newEnquiries: 0 }),
+  ),
+  http.get(
+    '*/api/v1/portal/dashboard',
+    ok({ nextHearing: null, outstandingDocuments: none, unreadMessages: none }),
+  ),
+];
 
 /** An empty public website: the default in every test, replaced with `server.use()`. */
 export const emptyContentHandlers = [

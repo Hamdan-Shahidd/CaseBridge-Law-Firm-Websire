@@ -50,6 +50,11 @@ export const setPasswordRequestSchema = z.object({
   password: passwordSchema,
 });
 
+/** A signed-in person choosing the language of their pages and emails. */
+export const updateLanguageSchema = z.object({ language: z.enum(LANGUAGES) });
+
+export type UpdateLanguage = z.infer<typeof updateLanguageSchema>;
+
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
 export type SetPasswordRequest = z.infer<typeof setPasswordRequestSchema>;

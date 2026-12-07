@@ -20,14 +20,18 @@ export const notFoundHandler: RequestHandler = () => {
   throw new AppError(404, 'NOT_FOUND', 'Route not found');
 };
 
-/** Errors raised by Express's body parser, translated into safe responses. */
-function fromBodyParser(error: unknown): AppError | undefined {
-  if (typeof error !== 'object' || error === null || !('type' in error)) return undefined;
+/**
+ * Errors raised by Express itself (the body parser, or a path that cannot be decoded), translated
+ * into safe responses. They are the caller's mistake, so they are not logged as failures.
+ */
+function fromExpress(error: unknown): AppError | undefined {
+  if (typeof error !== 'object' || error === null) return undefined;
+  const type = 'type' in error ? error.type : undefined;
 
-  if (error.type === 'entity.parse.failed') {
+  if (type === 'entity.parse.failed') {
     return new AppError(400, 'INVALID_JSON', 'The request body is not valid JSON');
   }
-  if (error.type === 'entity.too.large') {
+  if (type === 'entity.too.large') {
     return new AppError(413, 'PAYLOAD_TOO_LARGE', 'The request body is too large');
   }
   if ('status' in error && typeof error.status === 'number' && error.status < 500) {
@@ -42,7 +46,7 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, req, res, next
     return;
   }
 
-  let known = error instanceof AppError ? error : fromBodyParser(error);
+  let known = error instanceof AppError ? error : fromExpress(error);
 
   if (!known) {
     // Full detail goes to the log only. The response never includes messages or stack traces.

@@ -34,6 +34,37 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  e2e:
+    name: End-to-end journeys
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The chat journey runs the AI service with its rule-based demo bot.
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          working-directory: ai-service
+      - run: uv sync --locked --directory ai-service
+      # MongoDB (a replica set, for transactions) and Mailpit, as in development.
+      - run: docker compose up -d --wait
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      # Screenshots and traces of what went wrong. The accounts and data in them are made up.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
+
   ai-service:
     name: AI service
     runs-on: ubuntu-latest

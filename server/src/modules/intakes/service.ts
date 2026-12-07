@@ -14,6 +14,7 @@ import { isDuplicateKey } from '../../lib/duplicate.js';
 import { AppError } from '../../middleware/errors.js';
 import { audit } from '../audit/service.js';
 import { ConsultationModel } from '../bookings/model.js';
+import { CaseModel } from '../cases/model.js';
 import { EnquiryModel } from '../enquiries/model.js';
 import { UserModel } from '../users/model.js';
 import type { Actor } from '../users/service.js';
@@ -71,6 +72,21 @@ async function assertSource(source: CreateIntake['source'], actor: IntakeActor):
   }
 }
 
+/**
+ * Once an intake has become a case, it holds that case's facts, so a Lawyer may read it only if
+ * they are on the case. Before that, any Lawyer may work on it.
+ */
+async function caseScopeFor(actor: IntakeActor) {
+  if (actor.role !== 'lawyer') return {};
+  const theirs = await CaseModel.find({ lawyerIds: actor.id }, { _id: 1 }).lean();
+  return {
+    $or: [
+      { caseId: null },
+      { caseId: mongoose.trusted({ $in: theirs.map((record) => record._id) }) },
+    ],
+  };
+}
+
 export function createIntakeService() {
   /** The intake, if it can still be changed. */
   async function findOpenable(id: string) {
@@ -116,8 +132,11 @@ export function createIntakeService() {
       }
     },
 
-    async list({ page, limit, status }: ListIntakesQuery): Promise<Paginated<IntakeSummary>> {
-      const filter = status ? { status } : {};
+    async list(
+      { page, limit, status }: ListIntakesQuery,
+      actor: IntakeActor,
+    ): Promise<Paginated<IntakeSummary>> {
+      const filter = { ...(status && { status }), ...(await caseScopeFor(actor)) };
       const [intakes, total] = await Promise.all([
         IntakeModel.find(filter)
           .sort({ createdAt: -1, _id: -1 })
@@ -130,9 +149,13 @@ export function createIntakeService() {
       return { items: intakes.map((i) => toSummary(i, names)), page, limit, total };
     },
 
-    async get(id: string, actor: Actor): Promise<IntakeDto> {
+    async get(id: string, actor: IntakeActor): Promise<IntakeDto> {
       const intake = await IntakeModel.findById(id).lean();
       if (!intake) throw errors.notFound();
+      if (intake.caseId && actor.role === 'lawyer') {
+        const onCase = await CaseModel.exists({ _id: intake.caseId, lawyerIds: actor.id });
+        if (!onCase) throw new AppError(403, 'FORBIDDEN', 'You do not have access to this.');
+      }
       await recordIntake(actor, 'intake.view', intake._id);
       return toIntakeDto(intake);
     },

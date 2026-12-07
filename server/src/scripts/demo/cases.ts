@@ -1,0 +1,181 @@
+import type { CaseSpec } from './people.js';
+
+const FAMILY = 'Family Court, Lahore';
+const CIVIL = 'Civil Court, Lahore';
+const HIGH = 'Lahore High Court';
+const COMPANY = 'Company Bench, Lahore High Court';
+
+type Rest = Pick<CaseSpec, 'type' | 'court' | 'lawyer' | 'status' | 'openedDaysAgo' | 'hearings'>;
+const make = (
+  client: string,
+  title: string,
+  judge: string,
+  opposing: string | undefined,
+  rest: Rest,
+  extra: Partial<CaseSpec> = {},
+): CaseSpec => ({ client, title, judge, ...(opposing && { opposing }), ...rest, ...extra });
+
+/** Fifteen cases: twelve open, two on hold and one closed. Hearings fall in the next six weeks. */
+export const CASES: CaseSpec[] = [
+  make(
+    'Muhammad Aslam',
+    'Aslam v Bashir, possession of a shop',
+    'Judge A. Sample',
+    'Bashir Ahmed',
+    {
+      type: 'property',
+      court: CIVIL,
+      lawyer: 'bilal',
+      status: 'open',
+      openedDaysAgo: 120,
+      hearings: [0, 14],
+    },
+    { aliases: ['Mohd. Aslam', 'محمد اسلم'] },
+  ),
+  make('Sana Tariq', 'Tariq v Tariq, maintenance and custody', 'Judge B. Example', 'Imtiaz Tariq', {
+    type: 'family',
+    court: FAMILY,
+    lawyer: 'ayesha',
+    status: 'open',
+    openedDaysAgo: 95,
+    hearings: [0, 21],
+  }),
+  make(
+    'Bilal Ahmed Butt',
+    'Boundary wall dispute, Gulberg',
+    'Judge C. Placeholder',
+    'Mohammad Anwar',
+    {
+      type: 'property',
+      court: CIVIL,
+      lawyer: 'usman',
+      status: 'open',
+      openedDaysAgo: 80,
+      hearings: [1, 15],
+    },
+    { moveFirst: 'The presiding officer is on leave.' },
+  ),
+  make('Hira Khan', 'Khan v Khan, dissolution of marriage', 'Judge D. Sample', 'Salman Khan', {
+    type: 'family',
+    court: 'Family Court, Model Town, Lahore',
+    lawyer: 'ayesha',
+    status: 'open',
+    openedDaysAgo: 70,
+    hearings: [2, 16, 30],
+  }),
+  make(
+    'Zubair Hussain',
+    'Share transfer dispute',
+    'Mr Justice E. Example',
+    'Hussain Brothers (Pvt) Ltd',
+    {
+      type: 'corporate',
+      court: COMPANY,
+      lawyer: 'farah',
+      status: 'open',
+      openedDaysAgo: 150,
+      hearings: [3, 24],
+    },
+  ),
+  make('Kiran Shah', 'Partition of inherited land', 'Judge F. Demo', 'Nadeem Shah', {
+    type: 'property',
+    court: CIVIL,
+    lawyer: 'usman',
+    status: 'open',
+    openedDaysAgo: 60,
+    hearings: [5, 19],
+  }),
+  make(
+    'Rashid Mehmood',
+    'Eviction petition, rented premises',
+    'Judge G. Placeholder',
+    'Waqas Ali',
+    {
+      type: 'property',
+      court: 'Rent Tribunal, Lahore',
+      lawyer: 'bilal',
+      status: 'open',
+      openedDaysAgo: 45,
+      hearings: [6, 20, 34],
+    },
+    { moveFirst: 'The other side asked for time to engage a lawyer.' },
+  ),
+  make('Mehwish Iqbal', 'Guardianship of a minor', 'Judge H. Sample', 'Tariq Iqbal', {
+    type: 'family',
+    court: 'Guardian Court, Lahore',
+    lawyer: 'ayesha',
+    status: 'on_hold',
+    openedDaysAgo: 110,
+    hearings: [],
+  }),
+  make('Tahir Chaudhry', 'Recovery suit, unpaid supplies', 'Judge I. Example', 'Delta Supplies', {
+    type: 'corporate',
+    court: 'Banking Court, Lahore',
+    lawyer: 'farah',
+    status: 'open',
+    openedDaysAgo: 38,
+    hearings: [8, 29],
+  }),
+  make('Ayesha Malik', 'Dower and maintenance claim', 'Judge B. Example', 'Rizwan Malik', {
+    type: 'family',
+    court: FAMILY,
+    lawyer: 'ayesha',
+    status: 'open',
+    openedDaysAgo: 28,
+    hearings: [10, 24],
+  }),
+  make(
+    'Farooq Traders',
+    'Breach of a supply agreement',
+    'Mr Justice E. Example',
+    'Metro Wholesale',
+    {
+      type: 'corporate',
+      court: HIGH,
+      lawyer: 'hina',
+      status: 'open',
+      openedDaysAgo: 20,
+      hearings: [13, 28, 41],
+    },
+    { kind: 'business', moveFirst: 'Counsel for the other side was unwell.' },
+  ),
+  make(
+    'Lahore Textile Mills (Pvt) Ltd',
+    'Regulatory filing and reply to a notice',
+    'Mr Justice E. Example',
+    undefined,
+    {
+      type: 'corporate',
+      court: COMPANY,
+      lawyer: 'hina',
+      status: 'open',
+      openedDaysAgo: 14,
+      hearings: [16, 37],
+    },
+    { kind: 'business' },
+  ),
+  make('Naseem Akhtar', 'Sale agreement, specific performance', 'Judge F. Demo', 'Javed Akhtar', {
+    type: 'property',
+    court: CIVIL,
+    lawyer: 'bilal',
+    status: 'on_hold',
+    openedDaysAgo: 10,
+    hearings: [],
+  }),
+  make('Shahid Raza', 'Mutation of a land record', 'Judge C. Placeholder', undefined, {
+    type: 'property',
+    court: CIVIL,
+    lawyer: 'usman',
+    status: 'closed',
+    openedDaysAgo: 200,
+    hearings: [],
+  }),
+  make('Bushra Anwar', 'Khula and custody of children', 'Judge D. Sample', 'Faisal Anwar', {
+    type: 'family',
+    court: FAMILY,
+    lawyer: 'ayesha',
+    status: 'open',
+    openedDaysAgo: 5,
+    hearings: [4, 18],
+  }),
+];

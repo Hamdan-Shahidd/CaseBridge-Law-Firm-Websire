@@ -7,6 +7,19 @@ const originSchema = z
     message: 'each origin must look like https://www.example.com (no path or trailing slash)',
   });
 
+/** A secret of at least 32 characters, or nothing at all (an empty value counts as unset). */
+const secretOrUnset = z
+  .union([
+    z.literal('').transform(() => undefined),
+    z.string().min(32, 'must be at least 32 characters'),
+  ])
+  .optional();
+
+/** An optional value: empty counts as unset. */
+const textOrUnset = z
+  .union([z.literal('').transform(() => undefined), z.string().trim().min(1)])
+  .optional();
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
@@ -26,12 +39,33 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
+  /** Messages one address (a whole office, perhaps) may send in 15 minutes. Each sends email. */
+  MESSAGE_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(60),
   LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
   /** Contact-form submissions allowed per IP each hour. */
   ENQUIRY_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(5),
 
   /** Changes a visitor may make to bookings per IP every 15 minutes. */
   BOOKING_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
+  /** Chat messages one address may send in 10 minutes. Each one can cost a model call. */
+  CHAT_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
+  /** Chat messages answered by the model in a day, for the whole firm. Protects a free quota. */
+  CHAT_DAILY_LIMIT: z.coerce.number().int().positive().default(300),
+  /** Where the AI service runs. Unset: the chat offers a booking and "Ask a person" only. */
+  AI_SERVICE_URL: z
+    .union([z.literal('').transform(() => undefined), z.url({ protocol: /^https?$/ })])
+    .optional(),
+  /** Express proves itself to the AI service with this. Generate like JWT_ACCESS_SECRET. */
+  AI_SERVICE_TOKEN: secretOrUnset,
+  /** The AI service proves itself to /internal/* with this. It is a different secret. */
+  INTERNAL_API_TOKEN: secretOrUnset,
+  /** A free host's AI service may take a minute to wake up. */
+  AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(60_000),
+  /** Safepay (online payments). Leave the keys empty to use only the demo switch in settings. */
+  SAFEPAY_ENVIRONMENT: z.enum(['sandbox', 'production']).default('sandbox'),
+  SAFEPAY_API_KEY: textOrUnset,
+  SAFEPAY_SECRET_KEY: textOrUnset,
+  SAFEPAY_WEBHOOK_SECRET: textOrUnset,
   /** Sends reminders and expires holds every 5 minutes. */
   JOBS_ENABLED: z.stringbool().default(true),
   /** Lets an outside scheduler call POST /internal/jobs/run. Unset: the address does not exist. */
@@ -42,10 +76,26 @@ const envSchema = z.object({
     ])
     .optional(),
 
+  /** Where uploaded documents are kept: this disk (development) or an S3-compatible store. */
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  /** Folder for the local store, relative to server/. */
+  STORAGE_DIR: z.string().min(1).default('.storage'),
+  /** The API's own public address, used in local download links. */
+  API_PUBLIC_URL: originSchema.optional(),
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().optional(),
+  S3_BUCKET: z.string().optional(),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+
   /** Base URL of the web app, used in email links. */
   APP_URL: originSchema.default('http://localhost:5173'),
   /** Signs access tokens. Generate with: node -e "console.log(crypto.randomBytes(48).toString('base64url'))" */
-  JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  JWT_ACCESS_SECRET: z
+    .string()
+    .min(32, 'must be at least 32 characters')
+    // The value in .env.example is public, so anyone could sign tokens with it.
+    .refine((value) => !/change-me/i.test(value), 'replace the example value with a random one'),
   /** bcrypt cost. 12 in production; tests use 4 to stay fast. */
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
 
@@ -58,12 +108,61 @@ const envSchema = z.object({
   EMAIL_WORKER_ENABLED: z.stringbool().default(true),
 });
 
-export type Env = z.infer<typeof envSchema>;
+const S3_SETTINGS = [
+  'S3_ENDPOINT',
+  'S3_REGION',
+  'S3_BUCKET',
+  'S3_ACCESS_KEY_ID',
+  'S3_SECRET_ACCESS_KEY',
+] as const;
+
+const SAFEPAY_KEYS = ['SAFEPAY_API_KEY', 'SAFEPAY_SECRET_KEY', 'SAFEPAY_WEBHOOK_SECRET'] as const;
+
+const checkedSchema = envSchema.superRefine((env, context) => {
+  // Half a set would take money without being able to hear that it arrived.
+  if (SAFEPAY_KEYS.some((name) => env[name])) {
+    for (const name of SAFEPAY_KEYS) {
+      if (!env[name]) {
+        context.addIssue({
+          code: 'custom',
+          path: [name],
+          message: 'set all three Safepay values or none',
+        });
+      }
+    }
+  }
+  if (env.AI_SERVICE_URL) {
+    for (const name of ['AI_SERVICE_TOKEN', 'INTERNAL_API_TOKEN'] as const) {
+      if (!env[name]) {
+        context.addIssue({
+          code: 'custom',
+          path: [name],
+          message: 'needed when AI_SERVICE_URL is set',
+        });
+      }
+    }
+    if (env.AI_SERVICE_TOKEN && env.AI_SERVICE_TOKEN === env.INTERNAL_API_TOKEN) {
+      context.addIssue({
+        code: 'custom',
+        path: ['INTERNAL_API_TOKEN'],
+        message: 'must differ from AI_SERVICE_TOKEN',
+      });
+    }
+  }
+  if (env.STORAGE_DRIVER !== 's3') return;
+  for (const name of S3_SETTINGS) {
+    if (!env[name]) {
+      context.addIssue({ code: 'custom', path: [name], message: 'needed when STORAGE_DRIVER=s3' });
+    }
+  }
+});
+
+export type Env = Omit<z.infer<typeof envSchema>, 'API_PUBLIC_URL'> & { API_PUBLIC_URL: string };
 
 export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
   // API_PORT wins over PORT, because tools set PORT for the web app they are previewing and that
   // must not move the API. Hosts such as Render set only PORT.
-  const result = envSchema.safeParse({ ...source, PORT: source.API_PORT || source.PORT });
+  const result = checkedSchema.safeParse({ ...source, PORT: source.API_PORT || source.PORT });
 
   if (!result.success) {
     // Name the variables but never print their values, which may be secrets.
@@ -73,5 +172,6 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     throw new Error(`Invalid environment variables (see server/.env.example):\n${problems}`);
   }
 
-  return result.data;
+  const { data } = result;
+  return { ...data, API_PUBLIC_URL: data.API_PUBLIC_URL ?? `http://localhost:${data.PORT}` };
 }
