@@ -71,7 +71,8 @@ describe('Safepay', () => {
     });
     const order = sent.find((call) => call.url.endsWith('/order/payments/v3/'));
     expect(order?.headers.get('x-sfpy-merchant-secret')).toBe('test-secret-key');
-    expect(order?.body).toMatchObject({ amount: 500_000, currency: 'PKR', user: 'cus_1' });
+    expect(order?.body).toMatchObject({ amount: 500_000, currency: 'PKR' });
+    expect(order?.body).not.toHaveProperty('user');
     expect(JSON.stringify(sent.map((call) => call.url))).not.toContain('test-secret-key');
   });
 

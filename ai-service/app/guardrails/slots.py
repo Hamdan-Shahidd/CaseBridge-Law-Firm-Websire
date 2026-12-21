@@ -15,7 +15,10 @@ _CLOCK = re.compile(r"\b(\d{1,2}):(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?(?!\w)", re.IG
 _HOUR_MERIDIEM = re.compile(
     r"\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)(?!\w)", re.IGNORECASE
 )
-_AT_HOUR = re.compile(r"\bat\s+(\d{1,2})\b(?!\s*(?:%|years?|days?|hours?))", re.IGNORECASE)
+# "at 12 Mall Road" is an address, so a number before a capitalised word is not an hour.
+_AT_HOUR = re.compile(
+    r"\bat\s+(\d{1,2})\b(?!\s*(?:%|years?|days?|hours?))(?!\s+(?-i:[A-Z]))", re.IGNORECASE
+)
 _DAY_MONTH = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+{_MONTH}\b", re.IGNORECASE)
 _MONTH_DAY = re.compile(rf"\b{_MONTH}\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\b", re.IGNORECASE)
 _ISO = re.compile(r"\b\d{4}-(\d{2})-(\d{2})\b")

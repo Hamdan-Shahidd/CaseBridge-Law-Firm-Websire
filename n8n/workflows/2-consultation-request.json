@@ -1,0 +1,206 @@
+{
+  "name": "CaseBridge - 2 Consultation Request",
+  "nodes": [
+    {
+      "id": "a0000011-0000-4000-8000-000000000000",
+      "name": "Note 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, 80],
+      "parameters": {
+        "content": "**2. Consultation Request**\nA consultation was booked in a time the website had checked as free. Tells the lawyer. The visitor already gets a confirmation (with their private manage link and calendar file) from the website itself, so none is sent here.",
+        "width": 600,
+        "height": 170,
+        "color": 4
+      }
+    },
+    {
+      "id": "a0000012-0000-4000-8000-000000000000",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "a0000013-0000-4000-8000-000000000000",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "casebridge-consultation-requested",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "casebridge-webhook-token",
+          "name": "CaseBridge webhook token"
+        }
+      }
+    },
+    {
+      "id": "a0000014-0000-4000-8000-000000000000",
+      "name": "Claim event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.body.apiBase }}/internal/automation/events/{{ $json.body.eventId }}/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "casebridge-api-token",
+          "name": "CaseBridge API token"
+        }
+      }
+    },
+    {
+      "id": "a0000015-0000-4000-8000-000000000000",
+      "name": "Got the event?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [520, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a0000016-0000-4000-8000-000000000000",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a0000017-0000-4000-8000-000000000000",
+              "leftValue": "={{ $json.body?.data?.data?.skip === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a0000018-0000-4000-8000-000000000000",
+      "name": "Email the lawyer",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [780, 300],
+      "parameters": {
+        "fromEmail": "CaseBridge <no-reply@yourdomain.example>",
+        "toEmail": "={{ $(\"Claim event\").item.json.body.data.data.notifyEmail }}",
+        "subject": "=New consultation {{ $(\"Claim event\").item.json.body.data.data.reference }}: {{ $(\"Claim event\").item.json.body.data.data.visitorName }}, {{ $(\"Claim event\").item.json.body.data.data.when }}",
+        "emailFormat": "text",
+        "text": "=A consultation was booked through the website.\n\nReference: {{ $(\"Claim event\").item.json.body.data.data.reference }}\nWhen: {{ $(\"Claim event\").item.json.body.data.data.when }} ({{ $(\"Claim event\").item.json.body.data.data.timezone }})\nWith: {{ $(\"Claim event\").item.json.body.data.data.lawyerName }}\nFormat: {{ $(\"Claim event\").item.json.body.data.data.mode }}\n\nVisitor: {{ $(\"Claim event\").item.json.body.data.data.visitorName }}\nEmail: {{ $(\"Claim event\").item.json.body.data.data.visitorEmail }}\nPhone: {{ $(\"Claim event\").item.json.body.data.data.visitorPhone }}\n\nTheir note:\n{{ $(\"Claim event\").item.json.body.data.data.summary || '(none)' }}\n\nThe time was free when it was booked and is now held for them.\nSee consultations: {{ $(\"Claim event\").item.json.body.data.data.consultationsUrl }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "casebridge-smtp",
+          "name": "CaseBridge SMTP"
+        }
+      }
+    },
+    {
+      "id": "a0000019-0000-4000-8000-000000000000",
+      "name": "Mark done",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Webhook').item.json.body.apiBase }}/internal/automation/events/{{ $('Webhook').item.json.body.eventId }}/complete",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "casebridge-api-token",
+          "name": "CaseBridge API token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Claim event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim event": {
+      "main": [
+        [
+          {
+            "node": "Got the event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Got the event?": {
+      "main": [
+        [
+          {
+            "node": "Email the lawyer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Email the lawyer": {
+      "main": [
+        [
+          {
+            "node": "Mark done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Karachi",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

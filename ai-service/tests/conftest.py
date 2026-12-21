@@ -82,7 +82,7 @@ def make_settings(**overrides: Any) -> Settings:
     return Settings.model_validate(values)
 
 
-def make_request(text: str = "Hello", **overrides: Any) -> ChatRequest:
+def make_request(text: str = "Tell me about the firm", **overrides: Any) -> ChatRequest:
     values: dict[str, Any] = {
         "sessionId": SESSION_ID,
         "messages": [{"role": "user", "text": text}],
@@ -100,6 +100,9 @@ def make_request(text: str = "Hello", **overrides: Any) -> ChatRequest:
             "name": "Test Firm",
             "officeHours": "Mon-Fri 9:00 am to 5:00 pm",
             "phone": "042 111",
+            "city": "Lahore",
+            "email": "office@test-firm.example",
+            "address": "12 Mall Road, Lahore",
         },
         "practiceAreas": ["Family law", "Property"],
         "lawyers": [{"slug": "test-lawyer", "name": "Test Lawyer", "areas": ["Family law"]}],
@@ -139,3 +142,5 @@ def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
         "AI_RATE_LIMIT_PER_MINUTE",
     ):
         monkeypatch.delenv(name, raising=False)
+    # Nor their `.env` file.
+    monkeypatch.setitem(Settings.model_config, "env_file", None)

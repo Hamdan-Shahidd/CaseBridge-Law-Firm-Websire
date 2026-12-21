@@ -24,7 +24,14 @@ export default defineConfig(
     },
   },
   {
-    files: ['*.js', '.claude/hooks/*.mjs', 'server/**/*.ts'],
+    files: [
+      '*.js',
+      '.claude/hooks/*.mjs',
+      'n8n/*.mjs',
+      'chatwoot/*.mjs',
+      'waha/*.mjs',
+      'server/**/*.ts',
+    ],
     languageOptions: { globals: globals.node },
   },
   {

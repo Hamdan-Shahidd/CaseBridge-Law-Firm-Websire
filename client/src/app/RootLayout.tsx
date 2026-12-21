@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { AccountMenu } from '@/features/auth/components/AccountMenu';
 import { ChatLauncher } from '@/features/chat/components/ChatLauncher';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
+import { ChatwootWidget } from '@/features/support/ChatwootWidget';
 import { SiteFooter } from '@/features/public/components/SiteFooter';
 import { SiteMenu, SiteNav } from '@/features/public/components/SiteNav';
 import { useFirm } from '@/features/settings/api/settings';
@@ -19,6 +20,9 @@ const NO_ASSISTANT = /^\/(book|pay)(\/|$)/;
 
 /** Signed-in areas have their own navigation, so the website's links are left out there. */
 const PRIVATE_AREA = /^\/(app|portal)(\/|$)/;
+
+/** Where the live-chat button is left out: the booking and payment steps, and the staff area. */
+const NO_LIVE_CHAT = /^\/(book|pay|app)(\/|$)/;
 
 /**
  * A thin bridge-gold line along the top while the next page's code or data loads. It waits a
@@ -87,6 +91,9 @@ export function RootLayout() {
   const isPublic = !PRIVATE_AREA.test(pathname);
   const isHome = pathname === '/';
   const assistant = isPublic && !NO_ASSISTANT.test(pathname);
+  // Live chat is for the website and the client portal; staff work in /app, and booking and
+  // paying keep their corners free.
+  const liveChat = !NO_LIVE_CHAT.test(pathname);
 
   return (
     // Clip, not hide: full-width bands may reach the edge without a sideways scroll.
@@ -118,6 +125,7 @@ export function RootLayout() {
       </main>
       <SiteFooter full={isPublic} roomForAssistant={assistant} />
       {assistant && <ChatLauncher />}
+      <ChatwootWidget visible={liveChat} />
       <Toaster />
       {/* A new page opens at its top; Back returns to where the reader was. */}
       <ScrollRestoration />

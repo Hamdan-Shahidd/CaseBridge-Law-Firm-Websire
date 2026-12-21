@@ -34,6 +34,9 @@ function preloadFonts(): Plugin {
 }
 
 export default defineConfig({
+  // Besides VITE_ variables, exactly these two reach the browser. They are public by design: the
+  // Chatwoot address and its website token. Never add a secret here.
+  envPrefix: ['VITE_', 'CHATWOOT_BASE_URL', 'CHATWOOT_WEBSITE_TOKEN'],
   plugins: [react(), tailwindcss(), preloadFonts()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

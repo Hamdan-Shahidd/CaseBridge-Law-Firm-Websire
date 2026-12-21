@@ -54,15 +54,32 @@ const slotView = (slot: ChatSlot): ChatSlot => ({
 });
 
 /** What the AI service is told about the firm. Facts only; the model may repeat these. */
+/** Enough of a description to answer from, on one line, without swelling every request. */
+function short(text: string): string {
+  return text.replace(/\s+/g, ' ').trim().slice(0, 500);
+}
+
 async function firmFacts() {
   const [settings, faqs, areas, profiles] = await Promise.all([
     readSettings(),
     activeFaqs(),
-    PracticeAreaModel.find({ isActive: true }, { name: 1, slug: 1 })
+    PracticeAreaModel.find({ isActive: true }, { name: 1, slug: 1, description: 1 })
       .sort({ order: 1 })
       .limit(40)
       .lean(),
-    LawyerProfileModel.find({ isPublished: true }, { userId: 1, slug: 1, practiceAreaIds: 1 })
+    LawyerProfileModel.find(
+      { isPublished: true },
+      {
+        userId: 1,
+        slug: 1,
+        practiceAreaIds: 1,
+        city: 1,
+        courts: 1,
+        languages: 1,
+        education: 1,
+        bio: 1,
+      },
+    )
       .limit(40)
       .lean(),
   ]);
@@ -79,15 +96,36 @@ async function firmFacts() {
     const user = users.find((candidate) => candidate._id.equals(profile.userId));
     if (!user) return [];
     const names = profile.practiceAreaIds.flatMap((id) => areaName.get(id.toString()) ?? []);
-    return [{ slug: profile.slug, name: user.name, areas: names }];
+    return [
+      {
+        slug: profile.slug,
+        name: user.name,
+        areas: names,
+        city: profile.city,
+        courts: profile.courts.slice(0, 10),
+        languages: profile.languages.slice(0, 10),
+        education: profile.education.slice(0, 10),
+        about: short(profile.bio),
+      },
+    ];
   });
   const officeHours = settings.officeHours
     .map((day) => `${DAYS[day.day - 1] ?? ''} ${day.open} to ${day.close}`)
     .join('; ');
   return {
     faqs: faqs.map(({ question, answer }) => ({ question, answer })),
-    firm: { name: settings.name, officeHours, phone: settings.phone ?? '' },
+    firm: {
+      name: settings.name,
+      officeHours,
+      phone: settings.phone ?? '',
+      city: settings.city,
+      email: settings.email,
+      address: settings.address ?? '',
+    },
     practiceAreas: areas.flatMap((area) => area.name?.en ?? []),
+    areaDetails: areas.flatMap((area) =>
+      area.name?.en ? [{ name: area.name.en, description: short(area.description) }] : [],
+    ),
     lawyers,
   };
 }

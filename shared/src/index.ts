@@ -25,5 +25,7 @@ export * from './portal.js';
 export * from './reports.js';
 export * from './roles.js';
 export * from './settings.js';
+export * from './support.js';
 export * from './tasks.js';
 export * from './users.js';
+export * from './whatsapp.js';

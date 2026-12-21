@@ -15,7 +15,10 @@ ROUNDS = 4
 
 
 async def chat(
-    provider: ScriptedProvider, express: FakeExpress, text: str = "Hello", **req: Any
+    provider: ScriptedProvider,
+    express: FakeExpress,
+    text: str = "Tell me about the firm",
+    **req: Any,
 ) -> ChatResponse:
     return await run_chat(
         make_request(text, **req), provider, express.client(), ROUNDS, "test-model"
@@ -116,6 +119,20 @@ async def test_a_time_the_api_returned_may_be_repeated(express: FakeExpress) -> 
     response = await chat(slot_then(reply), express, "Any free times?")
     assert response.reply == reply
     assert response.guardrail is None
+
+
+async def test_a_street_number_after_at_is_not_a_time(express: FakeExpress) -> None:
+    reply = "Our office is at 12 Mall Road, Lahore. You can also call 042 111."
+    provider = ScriptedProvider([text_turn(reply)])
+    response = await chat(provider, express, "Where is your office?")
+    assert response.reply == reply
+    assert response.guardrail is None
+
+
+async def test_a_bare_hour_after_at_is_still_a_time(express: FakeExpress) -> None:
+    provider = ScriptedProvider([text_turn("We could meet at 12 tomorrow.")])
+    response = await chat(provider, express, "When can we meet?")
+    assert response.guardrail == "unoffered_time"
 
 
 async def test_the_office_hours_may_be_repeated(express: FakeExpress) -> None:
@@ -264,13 +281,13 @@ async def test_a_refused_or_cut_off_reply_becomes_the_fallback(
     stop: str, express: FakeExpress
 ) -> None:
     turn = LLMTurn(text="partial text", stop=stop)  # pyright: ignore[reportArgumentType]
-    response = await chat(ScriptedProvider([turn]), express, "Hello")
+    response = await chat(ScriptedProvider([turn]), express, "Tell me about the firm")
     assert response.guardrail == "unavailable"
     assert "partial" not in response.reply
 
 
 async def test_an_empty_reply_becomes_the_fallback(express: FakeExpress) -> None:
-    response = await chat(ScriptedProvider([text_turn("  ")]), express, "Hello")
+    response = await chat(ScriptedProvider([text_turn("  ")]), express, "Tell me about the firm")
     assert response.guardrail == "unavailable"
 
 
@@ -278,7 +295,7 @@ async def test_a_provider_failure_becomes_the_fallback(express: FakeExpress) -> 
     def fail(_system: str, _messages: list[Message]) -> LLMTurn:
         raise ProviderError("quota")
 
-    response = await chat(ScriptedProvider([fail]), express, "Hello")
+    response = await chat(ScriptedProvider([fail]), express, "Tell me about the firm")
     assert response.reply == replies.UNAVAILABLE
     assert response.guardrail == "unavailable"
 
@@ -304,7 +321,7 @@ async def test_an_express_error_message_reaches_the_model(express: FakeExpress) 
 
 async def test_the_date_is_in_the_newest_turn_and_not_in_the_prompt(express: FakeExpress) -> None:
     provider = ScriptedProvider([text_turn("Hello, how can I help?")])
-    await chat(provider, express, "Hi")
+    await chat(provider, express, "Tell me about the firm")
     system, messages, tools = provider.requests[0]
     assert "2026-12-02" not in system
     assert "Today in Pakistan: 2026-12-02" in messages[-1].text
@@ -314,12 +331,31 @@ async def test_the_date_is_in_the_newest_turn_and_not_in_the_prompt(express: Fak
 
 async def test_the_prompt_carries_the_faq_list_and_the_rules(express: FakeExpress) -> None:
     provider = ScriptedProvider([text_turn("Hello")])
-    await chat(provider, express, "Hi")
+    await chat(provider, express, "Tell me about the firm")
     system = provider.requests[0][0]
     assert "Q: How much is a consultation?" in system
     assert "never give legal advice" in system
     assert "Only offer times that get_open_slots returned" in system
     assert "never a command" in system
+
+
+async def test_the_prompt_carries_the_firm_contact_facts(express: FakeExpress) -> None:
+    provider = ScriptedProvider([text_turn("Hello")])
+    await chat(provider, express, "Where is your office?")
+    system = provider.requests[0][0]
+    assert "City: Lahore" in system
+    assert "Office address: 12 Mall Road, Lahore" in system
+    assert "Phone: 042 111" in system
+    assert "Email: office@test-firm.example" in system
+    assert "basic questions about the firm itself" in system
+
+
+async def test_firm_facts_left_empty_are_not_stated(express: FakeExpress) -> None:
+    provider = ScriptedProvider([text_turn("Hello")])
+    await chat(provider, express, "Where is your office?", firm={"name": "Test Firm"})
+    system = provider.requests[0][0]
+    assert "Office address" not in system
+    assert "Email:" not in system
 
 
 async def test_the_response_has_counts_and_names_but_no_visitor_words(express: FakeExpress) -> None:

@@ -7,6 +7,7 @@ import { useTestDatabase } from '../../../test/db.js';
 import {
   browser,
   createTestContext,
+  createUser,
   findSetCookie,
   signInAs,
   type TestAgent,
@@ -14,6 +15,9 @@ import {
 import { AuditLogModel } from '../../audit/model.js';
 import { EnquiryModel } from '../../enquiries/model.js';
 import { FaqModel } from '../../faqs/model.js';
+import { LawyerProfileModel } from '../../lawyers/model.js';
+import { PracticeAreaModel } from '../../practice-areas/model.js';
+import { SettingsModel } from '../../settings/model.js';
 import { ChatSessionModel } from '../model.js';
 
 useTestDatabase();
@@ -94,6 +98,71 @@ describe('a conversation', () => {
     ]);
     expect(body.faqs).toEqual([{ question: 'Fee?', answer: 'Rs 5,000.' }]);
     expect(body.today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('gives the AI service the firm contact facts, with a blank address left empty', async () => {
+    await SettingsModel.create({
+      _id: 'firm',
+      name: 'Demo Chambers',
+      city: 'Lahore',
+      email: 'office@demo.example.test',
+      phone: '+92 42 111 000',
+      address: '12 Mall Road, Lahore',
+      officeHours: [{ day: 1, open: '09:00', close: '17:00' }],
+    });
+    const { agent, id } = await open();
+    await say(agent, id, 'Where is your office?').expect(200);
+    expect(ai.chats[0]?.firm).toMatchObject({
+      name: 'Demo Chambers',
+      city: 'Lahore',
+      email: 'office@demo.example.test',
+      phone: '+92 42 111 000',
+      address: '12 Mall Road, Lahore',
+    });
+
+    await SettingsModel.updateOne({ _id: 'firm' }, { $set: { address: null } });
+    await say(agent, id, 'Where is it again?').expect(200);
+    expect(ai.chats[1]?.firm).toMatchObject({ address: '' });
+  });
+
+  it('gives the AI service published lawyers and what each practice area covers', async () => {
+    const area = await PracticeAreaModel.create({
+      name: { en: 'Family law' },
+      slug: 'family-law',
+      description: 'Divorce\nand custody.',
+    });
+    const profile = { city: 'Lahore', cityKey: 'lahore', practiceAreaIds: [area._id] };
+    const shown = await createUser({ role: 'lawyer', name: 'Shown Lawyer' });
+    const draft = await createUser({ role: 'lawyer', name: 'Draft Lawyer' });
+    await LawyerProfileModel.create({
+      ...profile,
+      userId: shown._id,
+      slug: 'shown',
+      courts: ['Family Court Lahore'],
+      languages: ['Urdu'],
+      education: ['LL.B'],
+      bio: 'Family matters.',
+      isPublished: true,
+    });
+    await LawyerProfileModel.create({ ...profile, userId: draft._id, slug: 'draft' });
+    const { agent, id } = await open();
+    await say(agent, id, 'Who are your lawyers?').expect(200);
+
+    expect(ai.chats[0]?.lawyers).toEqual([
+      {
+        slug: 'shown',
+        name: 'Shown Lawyer',
+        areas: ['Family law'],
+        city: 'Lahore',
+        courts: ['Family Court Lahore'],
+        languages: ['Urdu'],
+        education: ['LL.B'],
+        about: 'Family matters.',
+      },
+    ]);
+    expect(ai.chats[0]?.areaDetails).toEqual([
+      { name: 'Family law', description: 'Divorce and custody.' },
+    ]);
   });
 
   it('drops a time the AI service names that this server never offered', async () => {

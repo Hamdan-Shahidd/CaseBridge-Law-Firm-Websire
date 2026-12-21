@@ -8,6 +8,7 @@ import type { Env } from '../config/env.js';
 import { lawyerOfBooking } from '../modules/bookings/lawyer.js';
 import { ConsultationModel } from '../modules/bookings/model.js';
 import { createBookingNotices } from '../modules/bookings/notices.js';
+import { n8nSendsReminders, retryAutomationEvents } from '../modules/automation/events.js';
 import { sendHearingReminders } from '../modules/hearings/reminders.js';
 import { expireDuePayments } from '../modules/payments/expiry.js';
 import type { Notifier } from '../modules/notify/notifier.js';
@@ -35,7 +36,8 @@ export async function runDueJobs(
 
   const notices = createBookingNotices(deps);
   let reminders = 0;
-  while (reminders < BATCH_SIZE) {
+  // When n8n sends the 24-hour and 2-hour reminders, this one would be a third email.
+  while (reminders < BATCH_SIZE && !n8nSendsReminders(deps.env)) {
     const booking = await ConsultationModel.findOneAndUpdate(
       {
         status: 'confirmed',
@@ -59,6 +61,9 @@ export async function runDueJobs(
   }
 
   const hearingReminders = await sendHearingReminders(deps, now);
+
+  // Events n8n has not accepted yet (it was down). Their results are not part of the report.
+  await retryAutomationEvents(deps.env, now);
 
   return { expiredHolds: expired.modifiedCount, expiredPayments, reminders, hearingReminders };
 }

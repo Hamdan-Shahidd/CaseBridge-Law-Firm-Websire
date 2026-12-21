@@ -1,5 +1,10 @@
 import type { RouteObject } from 'react-router';
-import { AdminArea, ClientArea, TeamArea } from '@/features/auth/components/RequireRole';
+import {
+  AdminArea,
+  ClientArea,
+  TeamArea,
+  WhatsappArea,
+} from '@/features/auth/components/RequireRole';
 import { HomePage } from '@/features/public/pages/HomePage';
 import { NotFoundPage } from './NotFoundPage';
 import { RootLayout } from './RootLayout';
@@ -374,6 +379,19 @@ export const routes: RouteObject[] = [
                     lazy: () =>
                       import('@/features/admin/pages/ActivityPage').then((m) => ({
                         Component: m.ActivityPage,
+                      })),
+                  },
+                ],
+              },
+              {
+                path: 'whatsapp',
+                Component: WhatsappArea,
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      import('@/features/whatsapp/pages/WhatsappPage').then((m) => ({
+                        Component: m.WhatsappPage,
                       })),
                   },
                 ],

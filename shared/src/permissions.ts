@@ -67,6 +67,12 @@ export const PERMISSIONS = {
   // Reading what visitors asked the chatbot and what it answered.
   'chats.read': ['staff', 'admin'],
 
+  // The firm's WhatsApp inbox holds client conversations outside any case, so it is for the office
+  // staff and Admins. Only an Admin links or unlinks the firm's WhatsApp number.
+  'whatsapp.read': ['staff', 'admin'],
+  'whatsapp.send': ['staff', 'admin'],
+  'whatsapp.manage': ['admin'],
+
   'admin.users': ['admin'],
   'admin.content': ['admin'],
   'admin.settings': ['admin'],

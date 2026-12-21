@@ -15,6 +15,11 @@ import { requireTrustedOrigin } from './middleware/origin.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
 import { createAiClient, type AiClient } from './modules/ai/client.js';
 import { articleRoutes } from './modules/articles/routes.js';
+import { automationRoutes } from './modules/automation/routes.js';
+import { createWhatsAppWebhook } from './modules/whatsapp/webhook.js';
+import { whatsappRoutes } from './modules/whatsapp/routes.js';
+import { createWhatsAppService } from './modules/whatsapp/service.js';
+import { createWahaClient, type WahaClient } from './modules/whatsapp/waha.js';
 import { auditRoutes } from './modules/audit/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { availabilityRoutes } from './modules/availability/routes.js';
@@ -49,6 +54,7 @@ import { portalRoutes } from './modules/portal/routes.js';
 import { practiceAreaRoutes } from './modules/practice-areas/routes.js';
 import { reportRoutes } from './modules/reports/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
+import { supportRoutes } from './modules/support/routes.js';
 import { taskRoutes } from './modules/tasks/routes.js';
 import { adminUserRoutes } from './modules/users/routes.js';
 
@@ -61,6 +67,8 @@ export interface AppDependencies {
   ai?: AiClient;
   /** Safepay. Tests pass a stand-in; otherwise it is built from the environment. */
   gateway?: Gateway | null;
+  /** WAHA (WhatsApp). Tests pass a stand-in; otherwise it is built from the environment. */
+  waha?: WahaClient | null;
 }
 
 export function createApp({
@@ -70,6 +78,7 @@ export function createApp({
   isDatabaseUp,
   ai = createAiClient(env),
   gateway = createSafepay(env),
+  waha = createWahaClient(env),
 }: AppDependencies): Express {
   const invoices = createInvoiceService({ env, notifier });
   const payments = createPaymentService({ env, notifier, gateway, invoices, logger });
@@ -110,6 +119,14 @@ export function createApp({
     createWebhook({ env, payments }),
   );
 
+  // WAHA's incoming-message notices prove themselves with a signature over the bytes as sent.
+  const whatsapp = createWhatsAppService({ env, waha });
+  app.post(
+    '/api/v1/whatsapp/webhook',
+    express.raw({ type: () => true, limit: '1mb' }),
+    createWhatsAppWebhook({ env, whatsapp }),
+  );
+
   // Local download links carry their own signature, so they need no session or Origin.
   const { storage, local } = createStorage(env);
   if (local) app.get('/files', createFilesHandler(local));
@@ -121,6 +138,9 @@ export function createApp({
   );
   app.use('/api', requireTrustedOrigin(env.CORS_ORIGINS));
   app.use(express.json({ limit: '100kb' }));
+
+  // n8n calls these with its own token. Before /internal, whose token is the AI service's.
+  app.use('/internal/automation', automationRoutes(env));
 
   // Server to server: no session and no browser Origin, only the AI service's own token.
   app.use(
@@ -152,6 +172,8 @@ export function createApp({
       ...messageRoutes({ env, notifier, storage }),
       ...hearingRoutes({ env, notifier, logger }),
       ...portalRoutes(),
+      ...supportRoutes(env),
+      ...whatsappRoutes({ env, whatsapp }),
       ...taskRoutes({ env, notifier }),
       ...notificationRoutes({ notifier }),
       ...settingsRoutes(),

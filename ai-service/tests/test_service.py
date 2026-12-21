@@ -13,11 +13,13 @@ from app.llm.fake import DemoProvider, ScriptedProvider, text_turn
 from tests.conftest import AUTH, SERVICE_TOKEN, FakeExpress, make_client, make_request
 
 
-def body(text: str = "Hello") -> dict[str, object]:
+def body(text: str = "Tell me about the firm") -> dict[str, object]:
     return make_request(text).model_dump(by_alias=True)
 
 
-def ask(client: TestClient, text: str = "Hello", headers: dict[str, str] | None = None):  # noqa: ANN201
+def ask(
+    client: TestClient, text: str = "Tell me about the firm", headers: dict[str, str] | None = None
+):  # noqa: ANN201
     return client.post("/chat", json=body(text), headers=AUTH if headers is None else headers)
 
 

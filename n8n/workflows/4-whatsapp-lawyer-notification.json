@@ -1,0 +1,209 @@
+{
+  "name": "CaseBridge - 4 WhatsApp Lawyer Notification",
+  "nodes": [
+    {
+      "id": "a0000026-0000-4000-8000-000000000000",
+      "name": "Note 26",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, 60],
+      "parameters": {
+        "content": "**4. WhatsApp Lawyer Notification**\nSends the lawyer a WhatsApp template message for each new enquiry: the visitor's name, the category and a link to the admin dashboard. Needs a WhatsApp Business Platform (Cloud API) account and an approved template named `new_enquiry`. See N8N_SETUP.md. Leave this workflow inactive, and AUTOMATION_WHATSAPP_TO empty, until then.\nReplace YOUR_PHONE_NUMBER_ID in the send node.",
+        "width": 700,
+        "height": 190,
+        "color": 4
+      }
+    },
+    {
+      "id": "a0000027-0000-4000-8000-000000000000",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "a0000028-0000-4000-8000-000000000000",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "casebridge-enquiry-whatsapp",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "casebridge-webhook-token",
+          "name": "CaseBridge webhook token"
+        }
+      }
+    },
+    {
+      "id": "a0000029-0000-4000-8000-000000000000",
+      "name": "Claim event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.body.apiBase }}/internal/automation/events/{{ $json.body.eventId }}/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "casebridge-api-token",
+          "name": "CaseBridge API token"
+        }
+      }
+    },
+    {
+      "id": "a0000030-0000-4000-8000-000000000000",
+      "name": "Got the event?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [520, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a0000031-0000-4000-8000-000000000000",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a0000032-0000-4000-8000-000000000000",
+              "leftValue": "={{ $json.body?.data?.data?.skip === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a0000033-0000-4000-8000-000000000000",
+      "name": "Send WhatsApp message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [780, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/YOUR_PHONE_NUMBER_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $(\"Claim event\").item.json.body.data.data.whatsappTo.replace(/\\D/g, ''), type: 'template', template: { name: 'new_enquiry', language: { code: 'en' }, components: [{ type: 'body', parameters: [$(\"Claim event\").item.json.body.data.data.name, $(\"Claim event\").item.json.body.data.data.category, $(\"Claim event\").item.json.body.data.data.enquiryUrl].map(t => ({ type: 'text', text: String(t).replace(/\\s+/g, ' ').trim() })) }] } }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "whatsapp-cloud-token",
+          "name": "WhatsApp Cloud API token"
+        }
+      }
+    },
+    {
+      "id": "a0000034-0000-4000-8000-000000000000",
+      "name": "Mark done",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Webhook').item.json.body.apiBase }}/internal/automation/events/{{ $('Webhook').item.json.body.eventId }}/complete",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "casebridge-api-token",
+          "name": "CaseBridge API token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Claim event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim event": {
+      "main": [
+        [
+          {
+            "node": "Got the event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Got the event?": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send WhatsApp message": {
+      "main": [
+        [
+          {
+            "node": "Mark done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Karachi",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

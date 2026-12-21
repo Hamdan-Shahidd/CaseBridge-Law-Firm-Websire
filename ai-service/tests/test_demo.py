@@ -32,6 +32,14 @@ def test_the_demo_bot_answers_from_the_faq(express: FakeExpress) -> None:
     assert "Monday to Friday" in chat.say("What are your office hours?")["reply"]
 
 
+def test_the_demo_bot_answers_about_the_firm_itself(express: FakeExpress) -> None:
+    chat = Conversation(make_client(DemoProvider(), express))
+    assert "12 Mall Road, Lahore" in chat.say("Where is your office located?")["reply"]
+    assert "office@test-firm.example" in chat.say("What is your email address?")["reply"]
+    assert "042 111" in chat.say("What is your phone number?")["reply"]
+    assert "Lahore" in chat.say("Which city are you in?")["reply"]
+
+
 def test_the_demo_bot_does_not_make_up_answers(express: FakeExpress) -> None:
     reply = Conversation(make_client(DemoProvider(), express)).say("Do you have a cafeteria?")
     assert "ask a person" in reply["reply"].lower()

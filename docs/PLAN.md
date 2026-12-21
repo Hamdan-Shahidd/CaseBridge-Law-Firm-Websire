@@ -397,6 +397,26 @@ The spec's privacy rule "clients can download their data" has no module yet. It 
 - **Not verified against Safepay.** No sandbox account has been used. Check on the first sandbox run: the create-tracker and passport responses, the refund body, which bytes the webhook signature covers, and that `amount` is in paisa.
 - **Not built:** invoices partly paid, tax lines, and editing a draft invoice (void it and make another).
 
+### n8n automations (optional)
+
+- **Decision:** the API tells n8n about events and n8n sends the emails and WhatsApp. Off unless `N8N_WEBHOOK_BASE_URL` is set. Setup and testing are in `N8N_SETUP.md`; workflows in `n8n/workflows/`; code in `server/src/modules/automation/`.
+- **Webhook carries an id only.** n8n fetches details from `/internal/automation/*` with its own token (`N8N_API_TOKEN`), so no personal data is pushed. One event per record and kind (unique index); the claim step gives exactly one execution the work; events are kept 30 days.
+- **At least once.** An unfinished claim is sent again after 10 minutes, up to 6 attempts.
+- **Reminders** come from n8n (24 h and 2 h, claimed atomically). The built-in 24-hour email is skipped while `N8N_REMINDERS=true`. The booking emails with the private manage link and calendar file stay in the API, so workflow 2 notifies the firm only.
+- **Not tested:** WhatsApp against Meta (the request was checked against a local stand-in), and n8n versions other than 3.6.8.
+
+### Chatwoot live chat (optional)
+
+- **Decision:** the official website widget, loaded once from `RootLayout` on the website and portal pages (not /book, /pay, /app). Setup in `CHATWOOT_SETUP.md`; code in `client/src/features/support/` and `server/src/modules/support/`.
+- **Identity comes from the API.** `GET /support/chat-identity` returns the session user's id, name and email with an HMAC of the id (`CHATWOOT_IDENTITY_KEY`). No key, no identification: the person stays anonymous.
+- **Open:** needs a Chatwoot server (self-hosted, not free-tier friendly, or paid Cloud). Not run against a real Chatwoot, only a stand-in that mimics its widget API. The Privacy page does not mention it yet.
+
+### WhatsApp through WAHA (optional)
+
+- **Decision:** WAHA (WhatsApp HTTP API) holds the WhatsApp connection; the API talks to it with `X-Api-Key` and receives HMAC-signed webhooks. Staff and Admins use `/app/whatsapp`; only Admins link or unlink the number. Setup in `WAHA_SETUP.md`; code in `server/src/modules/whatsapp/` and `client/src/features/whatsapp/`.
+- **Data:** `whatsappSessions`, `whatsappConversations`, `whatsappMessages` (unique WAHA id), `whatsappEvents` (unique event id, 14 days). Sends are saved first, then sent, so a refusal stays in the history as "Not sent".
+- **Open:** unofficial API (account block risk); needs its own server; no retention policy or data export for WhatsApp messages; sending and receiving were not tried with a real linked phone, only with WAHA's real session API and signed test webhooks.
+
 ## 6. Risks
 
 | Risk | Mitigation |

@@ -77,7 +77,21 @@ _FAQ = re.compile(r"Q: (.+)\nA: (.+)")
 _EMAIL = re.compile(r"[^\s,;]+@[^\s,;]+\.[^\s,;]+")
 _PHONE = re.compile(r"\+?\d[\d\s-]{8,}\d")
 _WORD = re.compile(r"[a-z]{3,}")
-_BOOKING_WORDS = ("book", "appointment", "available", "slot")
+_BOOKING_WORDS = ("book", "appointment", "slot")
+_LAWYER_WORDS = ("lawyer", "advocate", "attorney", "wakeel", "wukala", "team", "وکیل", "وکلا")
+_SERVICE_WORDS = ("service", "practice area", "provide", "offer", "cover", "what do you do")
+_PLACE = ("where is", "where are", "located", "location", "based", "visit", "directions")
+_CONTACT_WORDS = {
+    "City": ("city", *_PLACE),
+    "Office address": ("address", *_PLACE),
+    "Phone": ("phone", "call you", "number", "contact"),
+    "Email": ("email", "e-mail", "contact"),
+}
+_HOURS_WORDS = {"Office hours": ("hours", "open", "timing", "closed")}
+_FACT_LINE = re.compile(r"^(City|Office address|Phone|Email|Office hours): (.+)$", re.MULTILINE)
+_LAWYER_LINE = re.compile(r"^- (.+?) \([^)]*\): (.*)$", re.MULTILINE)
+_AREAS = re.compile(r"^Practice areas: (.+)$", re.MULTILINE)
+_AREA_LINE = re.compile(r"^\* (.+?): (.+)$", re.MULTILINE)
 _NO_ANSWER = (
     "I can answer questions about the firm, its fees and hours, and help you book a consultation. "
     "Would you like to book one, or ask a person?"
@@ -100,6 +114,41 @@ def _answer(system: str, text: str) -> str | None:
         if overlap > score:
             best, score = answer, overlap
     return best
+
+
+def _contact(system: str, text: str, topics: dict[str, tuple[str, ...]]) -> str | None:
+    """The firm's own city, address, phone, email and hours, from the facts in the prompt."""
+    facts = dict(_FACT_LINE.findall(system))
+    lines = [
+        f"{label}: {facts[label]}"
+        for label, words in topics.items()
+        if label in facts and any(word in text for word in words)
+    ]
+    return "\n".join(lines) or None
+
+
+def _directory(system: str, text: str) -> str | None:
+    """Who the lawyers are and what the firm does, from the facts in the prompt."""
+    lawyers = [(name, rest.split(" | ")) for name, rest in _LAWYER_LINE.findall(system)]
+    found = _AREAS.search(system)
+    areas = found.group(1).split(", ") if found else []
+    words = set(re.findall(r"\w+", text))
+
+    for name, facts in lawyers:
+        if name.split()[0].lower() in words:
+            return "\n".join([f"{name}: {facts[0]}", *facts[1:]])
+    for area in areas:
+        if area.split()[0].lower() in words:
+            about = dict(_AREA_LINE.findall(system)).get(area, "")
+            names = [name for name, facts in lawyers if area in facts[0].split(", ")]
+            who = f"Lawyers: {', '.join(names)}" if names else ""
+            return "\n".join(filter(None, [f"{area}. {about}".strip(), who]))
+    if lawyers and any(word in text for word in _LAWYER_WORDS):
+        lines = [f"{name}: {facts[0]}" for name, facts in lawyers]
+        return "\n".join(["The firm's lawyers:", *lines, "Ask about one by name for details."])
+    if areas and any(word in text for word in _SERVICE_WORDS):
+        return "\n".join(["The firm's practice areas:", *areas, "Ask about one for details."])
+    return None
 
 
 class DemoProvider:
@@ -139,10 +188,15 @@ class DemoProvider:
             )
         if any(word in lower for word in _BOOKING_WORDS):
             return call_turn("get_open_slots", days=7)
-        answer = _answer(system, text)
+        answer = (
+            _contact(system, lower, _CONTACT_WORDS)
+            or _answer(system, text)
+            or _contact(system, lower, _HOURS_WORDS)
+            or _directory(system, lower)
+        )
         if answer:
             return text_turn(answer)
-        if "consultation" in lower:
+        if "consultation" in lower or "available" in lower:
             return call_turn("get_open_slots", days=7)
         return text_turn(_NO_ANSWER)
 

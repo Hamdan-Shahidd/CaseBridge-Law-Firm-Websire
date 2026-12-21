@@ -14,7 +14,7 @@ import { createEnquiryService } from './service.js';
 const HOUR = 60 * 60_000;
 
 export function enquiryRoutes(env: Env): RouteDefinition[] {
-  const controller = createEnquiryController(createEnquiryService());
+  const controller = createEnquiryController(createEnquiryService(env));
   const submitLimit = createRateLimiter({ windowMs: HOUR, limit: env.ENQUIRY_RATE_LIMIT_MAX });
   const base = '/api/v1/enquiries';
 

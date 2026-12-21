@@ -61,6 +61,58 @@ const envSchema = z.object({
   INTERNAL_API_TOKEN: secretOrUnset,
   /** A free host's AI service may take a minute to wake up. */
   AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(60_000),
+  /**
+   * n8n automations. Unset: nothing is sent to n8n and the built-in behaviour is unchanged.
+   * The base address of n8n, for example https://n8n.example.com (no path or trailing slash).
+   */
+  N8N_WEBHOOK_BASE_URL: z
+    .union([z.literal('').transform(() => undefined), originSchema])
+    .optional(),
+  /** The address n8n uses to reach this API, if not API_PUBLIC_URL (for example from Docker). */
+  N8N_API_BASE_URL: z.union([z.literal('').transform(() => undefined), originSchema]).optional(),
+  /** This API proves itself to n8n's webhooks with this. */
+  N8N_WEBHOOK_TOKEN: secretOrUnset,
+  /** n8n proves itself to /internal/automation/* with this. A different secret. */
+  N8N_API_TOKEN: secretOrUnset,
+  /** n8n sends the 24-hour and 2-hour reminders; the built-in 24-hour email is then switched off. */
+  N8N_REMINDERS: z.stringbool().default(true),
+  /** Where n8n sends new-enquiry and booking notices. Empty: the firm's email in settings. */
+  AUTOMATION_NOTIFY_EMAIL: z
+    .union([z.literal('').transform(() => undefined), z.email()])
+    .optional(),
+  /** The lawyer's WhatsApp number, with country code. Empty: no WhatsApp notices are queued. */
+  AUTOMATION_WHATSAPP_TO: z
+    .union([z.literal('').transform(() => undefined), z.string().regex(/^\+?[0-9]{8,15}$/)])
+    .optional(),
+
+  /**
+   * The "identity validation" token of the Chatwoot website inbox (Settings, Configuration). It
+   * signs who a signed-in visitor is. A secret: server only. Empty: visitors stay anonymous in the chat.
+   */
+  CHATWOOT_IDENTITY_KEY: z
+    .union([
+      z.literal('').transform(() => undefined),
+      z.string().min(16, 'must be at least 16 characters'),
+    ])
+    .optional(),
+
+  /**
+   * WAHA, the WhatsApp HTTP API (https://waha.devlike.pro). Unset: WhatsApp is off and the page says
+   * so. Its address as this API reaches it, with no path or trailing slash.
+   */
+  WAHA_URL: z.union([z.literal('').transform(() => undefined), originSchema]).optional(),
+  /** Sent to WAHA as X-Api-Key. A secret: server only. The same value is WAHA's WAHA_API_KEY. */
+  WAHA_API_KEY: secretOrUnset,
+  /** The WAHA session that holds the firm's number. */
+  WAHA_SESSION: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,40}$/)
+    .default('default'),
+  /** Where WAHA posts incoming messages, as WAHA reaches it. Empty: API_PUBLIC_URL + the webhook path. */
+  WAHA_WEBHOOK_URL: z.union([z.literal('').transform(() => undefined), z.url()]).optional(),
+  /** WAHA signs every webhook with it (HMAC SHA-512). A secret, different from the API key. */
+  WAHA_WEBHOOK_HMAC_KEY: secretOrUnset,
+
   /** Safepay (online payments). Leave the keys empty to use only the demo switch in settings. */
   SAFEPAY_ENVIRONMENT: z.enum(['sandbox', 'production']).default('sandbox'),
   SAFEPAY_API_KEY: textOrUnset,
@@ -146,6 +198,38 @@ const checkedSchema = envSchema.superRefine((env, context) => {
         code: 'custom',
         path: ['INTERNAL_API_TOKEN'],
         message: 'must differ from AI_SERVICE_TOKEN',
+      });
+    }
+  }
+  if (env.WAHA_URL) {
+    for (const name of ['WAHA_API_KEY', 'WAHA_WEBHOOK_HMAC_KEY'] as const) {
+      if (!env[name]) {
+        context.addIssue({ code: 'custom', path: [name], message: 'needed when WAHA_URL is set' });
+      }
+    }
+    if (env.WAHA_API_KEY && env.WAHA_API_KEY === env.WAHA_WEBHOOK_HMAC_KEY) {
+      context.addIssue({
+        code: 'custom',
+        path: ['WAHA_WEBHOOK_HMAC_KEY'],
+        message: 'must differ from WAHA_API_KEY',
+      });
+    }
+  }
+  if (env.N8N_WEBHOOK_BASE_URL) {
+    for (const name of ['N8N_WEBHOOK_TOKEN', 'N8N_API_TOKEN'] as const) {
+      if (!env[name]) {
+        context.addIssue({
+          code: 'custom',
+          path: [name],
+          message: 'needed when N8N_WEBHOOK_BASE_URL is set',
+        });
+      }
+    }
+    if (env.N8N_WEBHOOK_TOKEN && env.N8N_WEBHOOK_TOKEN === env.N8N_API_TOKEN) {
+      context.addIssue({
+        code: 'custom',
+        path: ['N8N_API_TOKEN'],
+        message: 'must differ from N8N_WEBHOOK_TOKEN',
       });
     }
   }

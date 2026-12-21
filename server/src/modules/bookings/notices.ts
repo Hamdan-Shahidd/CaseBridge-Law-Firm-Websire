@@ -3,6 +3,7 @@ import type { Language } from '@casebridge/shared';
 import type { Types } from 'mongoose';
 import type { Env } from '../../config/env.js';
 import { formatWhen } from '../../lib/time.js';
+import { emitAutomationEvent } from '../automation/events.js';
 import type { Notifier } from '../notify/notifier.js';
 import type { TemplateKey } from '../notify/templates.js';
 import { emailWords } from '../notify/words.js';
@@ -114,6 +115,8 @@ export function createBookingNotices(deps: { env: Env; notifier: Notifier }) {
 
   return {
     async confirmed(booking: StoredConsultation, lawyer: BookingLawyer, token: string) {
+      // Never throws, and goes first so an email problem cannot hide the booking from n8n.
+      await emitAutomationEvent(env, 'consultation.requested', booking._id);
       const data = { manageLink: manageLink(booking, token) };
       await toVisitor('booking-confirmed', booking, lawyer, () => data, true);
       await toLawyer(booking, lawyer);
@@ -152,7 +155,7 @@ export function createBookingNotices(deps: { env: Env; notifier: Notifier }) {
       );
     },
 
-    /** Sent a day before. It carries no link: changes are closed by then. */
+    /** Sent a day before (unless n8n sends reminders). It carries no link: changes are closed by then. */
     async reminder(booking: StoredConsultation, lawyer: BookingLawyer) {
       await toVisitor('booking-reminder', booking, lawyer, () => ({}), false);
     },

@@ -19,7 +19,10 @@
     "format": "prettier --write .",
     "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json",
     "test": "npm run build:shared && npm run test --workspaces --if-present",
-    "test:e2e": "npm run build:shared && npm run build -w @casebridge/server && playwright test -c e2e"
+    "test:e2e": "npm run build:shared && npm run build -w @casebridge/server && playwright test -c e2e",
+    "n8n:local": "node n8n/setup-local.mjs",
+    "chatwoot:local": "node chatwoot/setup-local.mjs",
+    "waha:local": "node waha/setup-local.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

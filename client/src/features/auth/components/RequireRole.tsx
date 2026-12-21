@@ -47,3 +47,5 @@ export function RequireRole({ roles }: { roles: readonly Role[] }) {
 export const ClientArea = () => <RequireRole roles={CLIENT_ROLES} />;
 export const TeamArea = () => <RequireRole roles={TEAM_ROLES} />;
 export const AdminArea = () => <RequireRole roles={ADMIN_ROLES} />;
+/** The WhatsApp inbox: the office staff and Admins, as the API allows. */
+export const WhatsappArea = () => <RequireRole roles={['staff', 'admin']} />;

@@ -88,6 +88,10 @@ First run: copy `.env.example` to `.env` in `server/`, `client/` and `ai-service
 - Playwright journeys are in `e2e/`. Their seed empties its database, and refuses one whose name does not end in `_e2e`.
 - A hook runs ESLint `--fix` and Prettier on each file changed with the Edit or Write tools. After changing files through a shell command, run `npm run format` and `npm run lint`. The hook does not cover Python; use ruff.
 
+- n8n automations are optional (`N8N_SETUP.md`). The API only emits events through `server/src/modules/automation/`; it never waits for n8n, and a failed send must not fail the request. Emails to people stay plain text.
+- Live chat (Chatwoot, optional): the browser gets only the public website token. Who a signed-in visitor is comes from `GET /support/chat-identity`, signed on the server. See `CHATWOOT_SETUP.md`.
+- WhatsApp (WAHA, optional): the WAHA key and webhook key stay on the server (`WAHA_*` in `server/.env`). Only call endpoints that exist in WAHA's OpenAPI document. The webhook is mounted before the JSON parser (its signature covers the raw bytes). See `WAHA_SETUP.md`.
+
 ## Project skills
 
 | Skill                 | Use it when                                                                       |

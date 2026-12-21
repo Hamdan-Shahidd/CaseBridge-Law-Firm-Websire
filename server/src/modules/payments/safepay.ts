@@ -24,6 +24,9 @@ const HOSTS: Record<SafepayEnvironment, { api: string; checkout: string }> = {
   },
 };
 
+/** Whether to create a Safepay customer first, to prefill the checkout page. Off: see checkout(). */
+const PREFILL_CUSTOMER = false as boolean;
+
 const TIMEOUT_MS = 15_000;
 
 /** Safepay refused or could not be reached. The message never holds payer details. */
@@ -134,21 +137,29 @@ export function createSafepay(env: Env, doFetch: typeof fetch = fetch): Gateway 
     environment,
 
     async checkout(request) {
-      const user = await customer(request.payer);
+      // Safepay's checkout page signs the shopper in as a guest by email itself. Creating a customer
+      // first (the optional prefill) gave a second record for the same person, and the card step
+      // was then refused with "requires merchant authentication". So the shopper types their own
+      // details on Safepay's page. Turn PREFILL_CUSTOMER back on to try it again.
+      const user = PREFILL_CUSTOMER ? await customer(request.payer) : undefined;
       const tracker = await call('POST', '/order/payments/v3/', createdTracker, {
         merchant_api_key: apiKey,
         ...(user && { user }),
         intent: 'CYBERSOURCE',
         mode: 'payment',
+        // Both are required by Safepay's payment session (Express Checkout guide): the entry mode, and
+        // metadata that names the source. Our own id comes back with the payment in webhooks.
+        entry_mode: 'raw',
         currency: CURRENCY,
         amount: request.amount,
+        metadata: { source: 'hosted', order_id: request.orderId },
       });
       const tbt = await call('POST', '/client/passport/v1/token', tokenResponse, {});
       const query = new URLSearchParams({
         environment,
         tracker,
         tbt,
-        source: 'custom',
+        source: 'hosted',
         order_id: request.orderId,
         redirect_url: request.returnUrl,
         cancel_url: request.cancelUrl,

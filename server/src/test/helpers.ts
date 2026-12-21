@@ -12,6 +12,7 @@ import type { RouteDefinition } from '../http/routes.js';
 import { getApiRoutes } from '../http/routes.js';
 import type { AiClient } from '../modules/ai/client.js';
 import type { Gateway } from '../modules/payments/safepay.js';
+import type { WahaClient } from '../modules/whatsapp/waha.js';
 import { INTERNAL_TOKEN } from './ai.js';
 import { createFakeMailer, type FakeMailer } from './fake-mailer.js';
 import { TEST_STORAGE_DIR } from './storage-dir.js';
@@ -49,6 +50,7 @@ export function createTestContext(
     logger?: Logger;
     ai?: AiClient;
     gateway?: Gateway;
+    waha?: WahaClient;
   } = {},
 ): TestContext {
   const env = loadEnv({ ...TEST_ENV, ...options.env });
@@ -62,6 +64,7 @@ export function createTestContext(
     isDatabaseUp: () => options.databaseUp ?? true,
     ...(options.ai && { ai: options.ai }),
     ...(options.gateway && { gateway: options.gateway }),
+    ...(options.waha && { waha: options.waha }),
   });
   return { app, env, mailer, notifier, routes: getApiRoutes(app) };
 }

@@ -35,12 +35,25 @@ class Lawyer(Wire):
     slug: str = Field(max_length=100)
     name: str = Field(max_length=120)
     areas: list[str] = Field(default_factory=lambda: [], max_length=20)
+    city: str = Field(default="", max_length=100)
+    courts: list[str] = Field(default_factory=lambda: [], max_length=10)
+    languages: list[str] = Field(default_factory=lambda: [], max_length=10)
+    education: list[str] = Field(default_factory=lambda: [], max_length=10)
+    about: str = Field(default="", max_length=600)
+
+
+class PracticeArea(Wire):
+    name: str = Field(max_length=200)
+    description: str = Field(default="", max_length=600)
 
 
 class Firm(Wire):
     name: str = Field(max_length=120)
     office_hours: str = Field(default="", max_length=300)
     phone: str = Field(default="", max_length=40)
+    city: str = Field(default="", max_length=100)
+    email: str = Field(default="", max_length=200)
+    address: str = Field(default="", max_length=300)
 
 
 class ChatRequest(Wire):
@@ -50,6 +63,7 @@ class ChatRequest(Wire):
     firm: Firm
     practice_areas: list[str] = Field(default_factory=lambda: [], max_length=40)
     lawyers: list[Lawyer] = Field(default_factory=lambda: [], max_length=40)
+    area_details: list[PracticeArea] = Field(default_factory=lambda: [], max_length=40)
     today: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 

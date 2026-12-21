@@ -1,0 +1,112 @@
+{
+  "name": "CaseBridge - 5 Daily Summary Email",
+  "nodes": [
+    {
+      "id": "a0000035-0000-4000-8000-000000000000",
+      "name": "Note 35",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, 80],
+      "parameters": {
+        "content": "**5. Daily Summary Email**\nEvery morning at 08:00 (Asia/Karachi) emails the lawyer what happened in the last 24 hours and what is coming this week.",
+        "width": 560,
+        "height": 120,
+        "color": 4
+      }
+    },
+    {
+      "id": "a0000036-0000-4000-8000-000000000000",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a0000037-0000-4000-8000-000000000000",
+      "name": "Get summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.yourdomain.example/internal/automation/summary",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "casebridge-api-token",
+          "name": "CaseBridge API token"
+        }
+      }
+    },
+    {
+      "id": "a0000038-0000-4000-8000-000000000000",
+      "name": "Email the summary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [520, 300],
+      "parameters": {
+        "fromEmail": "CaseBridge <no-reply@yourdomain.example>",
+        "toEmail": "={{ $json.data.notifyEmail }}",
+        "subject": "=Daily summary, {{ $json.data.date }}",
+        "emailFormat": "text",
+        "text": "=Good morning,\n\nHere is the last 24 hours at {{ $json.data.firmName }}.\n\nNew enquiries: {{ $json.data.newEnquiries }}\nNew consultation requests: {{ $json.data.newConsultations }}\nEnquiries still waiting for a reply: {{ $json.data.pendingEnquiries }}\n\nUpcoming consultations (next 7 days):\n{{ $json.data.upcoming.length ? $json.data.upcoming.map(u => '- ' + u.when + ': ' + u.visitorName + ' with ' + u.lawyerName + ' (' + u.mode + ')').join('\\n') : '- None' }}\n\nEnquiries: {{ $json.data.enquiriesUrl }}\nConsultations: {{ $json.data.consultationsUrl }}\n\nTimes are in {{ $json.data.timezone }}.\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "casebridge-smtp",
+          "name": "CaseBridge SMTP"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Get summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get summary": {
+      "main": [
+        [
+          {
+            "node": "Email the summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Karachi",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

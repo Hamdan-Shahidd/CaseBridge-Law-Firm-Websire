@@ -5,9 +5,10 @@ from app.chat.tools import TOOLS, ChatState, run_tool
 from app.express import ExpressClient
 from app.guardrails import replies
 from app.guardrails.advice import asks_for_advice, gives_advice
+from app.guardrails.greetings import greeting_reply
 from app.guardrails.slots import unoffered_time
 from app.llm.base import LLMProvider, Message, ProviderError, Usage
-from app.logs import log_event
+from app.logs import log_event, log_problem
 from app.schemas import ChatRequest, ChatResponse, Guardrail, SlotOption, UsageOut
 
 
@@ -58,6 +59,8 @@ def _allowed_text(request: ChatRequest, state: ChatState) -> list[str]:
         state.booking.label if state.booking else "",
         request.firm.office_hours,
         *(f"{faq.question} {faq.answer}" for faq in request.faqs),
+        *(area.description for area in request.area_details),
+        *(lawyer.about for lawyer in request.lawyers),
     ]
 
 
@@ -76,6 +79,9 @@ async def run_chat(
         return _response(request, provider, model, state, usage, reply, guardrail)
 
     question = request.messages[-1].text
+    greeting = greeting_reply(question)
+    if greeting:
+        return done(greeting)
     language = replies.detect_language(question)
     # The model never sees a request for advice, so no prompt can talk it into answering.
     if asks_for_advice(question):
@@ -86,7 +92,9 @@ async def run_chat(
     for round_number in range(max_rounds + 1):
         try:
             turn = await provider.complete(system, messages, TOOLS)
-        except ProviderError:
+        except ProviderError as error:
+            # The provider's status, never visitor words, so a wrong key or model can be found.
+            log_problem("chat.provider_error", session=request.session_id, error=str(error))
             return done(replies.UNAVAILABLE, "unavailable")
         usage += turn.usage
 

@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from app.llm.base import LLMTurn, Message, ProviderError, S, StopReason, ToolCall, ToolSpec, Usage
 
-_CHAT_TOKENS = 700
+_CHAT_TOKENS = 1200
 _DRAFT_TOKENS = 3000
 
 

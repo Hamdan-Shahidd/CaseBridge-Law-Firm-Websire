@@ -6,8 +6,10 @@ import type {
   UpdateEnquiry,
 } from '@casebridge/shared';
 import type { Types } from 'mongoose';
+import type { Env } from '../../config/env.js';
 import { AppError } from '../../middleware/errors.js';
 import { audit } from '../audit/service.js';
+import { emitAutomationEvent } from '../automation/events.js';
 import type { Actor } from '../users/service.js';
 import { EnquiryModel, type Enquiry } from './model.js';
 
@@ -39,12 +41,19 @@ function record(actor: Actor, action: string, id: unknown) {
   });
 }
 
-export function createEnquiryService() {
+/** `env` is optional: without it (or without n8n set up) nothing is sent to n8n. */
+export function createEnquiryService(env?: Env) {
   return {
     /** From the public form. Nothing about the saved record is sent back to the visitor. */
     async submit(input: CreateEnquiry, actor: Actor): Promise<void> {
       const enquiry = await EnquiryModel.create({ ...input, source: 'form' });
       await record(actor, 'enquiry.create', enquiry._id);
+      // Never throws: the enquiry is saved whatever n8n does.
+      if (env) {
+        await emitAutomationEvent(env, 'enquiry.created', enquiry._id);
+        if (env.AUTOMATION_WHATSAPP_TO)
+          await emitAutomationEvent(env, 'enquiry.whatsapp', enquiry._id);
+      }
     },
 
     async list(query: ListEnquiriesQuery): Promise<Paginated<EnquiryDto>> {

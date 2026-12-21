@@ -42,6 +42,11 @@ export function AppLayout() {
             {t('nav.chats')}
           </NavLink>
         )}
+        {auth.status === 'authenticated' && can(auth.user.role, 'whatsapp.read') && (
+          <NavLink to="/app/whatsapp" className={linkClass}>
+            {t('nav.whatsapp')}
+          </NavLink>
+        )}
         {auth.status === 'authenticated' && can(auth.user.role, 'billing.read') && (
           <NavLink to="/app/billing" className={linkClass}>
             {t('nav.billing')}

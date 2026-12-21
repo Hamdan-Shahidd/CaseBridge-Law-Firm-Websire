@@ -1,0 +1,172 @@
+{
+  "name": "CaseBridge - 3 Appointment Reminders",
+  "nodes": [
+    {
+      "id": "a0000020-0000-4000-8000-000000000000",
+      "name": "Note 20",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, 60],
+      "parameters": {
+        "content": "**3. Appointment Reminders**\nEvery 15 minutes, asks the website for reminders that are due (24 hours and 2 hours before). The website marks each as sent in the same step, so a reminder is never handed out twice and cancelled bookings are never included. If an email fails, the reminder is given back so the next run tries again.",
+        "width": 640,
+        "height": 170,
+        "color": 4
+      }
+    },
+    {
+      "id": "a0000021-0000-4000-8000-000000000000",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a0000022-0000-4000-8000-000000000000",
+      "name": "Claim due reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.yourdomain.example/internal/automation/reminders/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "casebridge-api-token",
+          "name": "CaseBridge API token"
+        }
+      }
+    },
+    {
+      "id": "a0000023-0000-4000-8000-000000000000",
+      "name": "One item per reminder",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [520, 300],
+      "parameters": {
+        "fieldToSplitOut": "data.items",
+        "options": {}
+      }
+    },
+    {
+      "id": "a0000024-0000-4000-8000-000000000000",
+      "name": "Email the visitor",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [780, 300],
+      "parameters": {
+        "fromEmail": "CaseBridge <no-reply@yourdomain.example>",
+        "toEmail": "={{ $json.visitorEmail }}",
+        "subject": "={{ $json.kind === '24h' ? 'Reminder: your consultation is tomorrow, ' : 'Reminder: your consultation is in about 2 hours, ' }}{{ $json.when }}",
+        "emailFormat": "text",
+        "text": "=Dear {{ $json.visitorName }},\n\nThis is a reminder of your consultation with {{ $json.lawyerName }}.\n\nWhen: {{ $json.when }} ({{ $json.timezone }})\nFormat: {{ $json.mode }}{{ $json.meetingUrl ? '\\nJoin: ' + $json.meetingUrl : '' }}\nReference: {{ $json.reference }}\n\nIf you can no longer attend, please contact {{ $json.firmName }}{{ $json.firmPhone ? ' on ' + $json.firmPhone : '' }}.\n\n{{ $json.firmName }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "casebridge-smtp",
+          "name": "CaseBridge SMTP"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a0000025-0000-4000-8000-000000000000",
+      "name": "Give reminder back",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 440],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.yourdomain.example/internal/automation/reminders/release",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ id: $('One item per reminder').item.json.id, kind: $('One item per reminder').item.json.kind }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "casebridge-api-token",
+          "name": "CaseBridge API token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Claim due reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim due reminders": {
+      "main": [
+        [
+          {
+            "node": "One item per reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per reminder": {
+      "main": [
+        [
+          {
+            "node": "Email the visitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email the visitor": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Give reminder back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Karachi",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

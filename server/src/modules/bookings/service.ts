@@ -230,6 +230,8 @@ export function createBookingService(deps: {
             mode,
             reminderDueAt: reminderDue(slot.start, now),
             reminderSentAt: null,
+            reminder24SentAt: null,
+            reminder2SentAt: null,
             $inc: { sequence: 1 },
           },
           { returnDocument: 'after' },

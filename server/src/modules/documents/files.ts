@@ -48,6 +48,11 @@ export const receiveFile = receive(
   reader({ files: 1, fields: 4, fieldSize: 200, parts: 6 }).single('file'),
 );
 
+/** An optional file with a short form (a WhatsApp message): the text may be long. */
+export const receiveOutgoingFile = receive(
+  reader({ files: 1, fields: 4, fieldSize: 4096 * 4, parts: 6 }).single('file'),
+);
+
 /** A message: its text and a few files. The text limit counts bytes, and Urdu takes several. */
 export const receiveAttachments = receive(
   reader({

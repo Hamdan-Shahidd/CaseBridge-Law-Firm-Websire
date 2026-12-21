@@ -43,6 +43,9 @@ const consultationSchema = new Schema(
     sequence: { type: Number, default: 0, required: true },
     reminderDueAt: { type: Date, default: null },
     reminderSentAt: { type: Date, default: null },
+    /** The n8n reminders, 24 hours and 2 hours before. Each is claimed once. */
+    reminder24SentAt: { type: Date, default: null },
+    reminder2SentAt: { type: Date, default: null },
     confirmedAt: { type: Date, default: null },
     cancelledAt: { type: Date, default: null },
     cancelledBy: { type: String, enum: ['visitor', 'firm', null], default: null },
