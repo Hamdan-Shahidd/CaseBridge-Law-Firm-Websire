@@ -20,4 +20,3 @@ e2e/playwright-report/
 dist-e2e/
 # Documents uploaded in development.
 .storage/
-.claude/settings.local.json

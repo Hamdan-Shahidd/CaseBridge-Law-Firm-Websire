@@ -33,18 +33,38 @@ export interface FakeWaha extends WahaClient {
   /** Numbers that are on WhatsApp. */
   registered: Set<string>;
   failSend: string | null;
+  /** The engine fails after the message has already gone out: the status WAHA then answers. */
+  failAfterSend: number | null;
+  /** WAHA answers a send without a usable message id. */
+  omitId: boolean;
+  /** Runs while a send is in flight, as WAHA's webhook can. */
+  duringSend: (() => Promise<void>) | null;
+  /** The id WAHA gave the last message that went out. */
+  lastId: string;
   unreachable: boolean;
   files: Map<string, Buffer>;
 }
 
 export function createFakeWaha(): FakeWaha {
   let counter = 0;
+  async function outcome(chatId: string, number: number) {
+    fake.lastId = `true_${chatId}_OUT${number}`;
+    await fake.duringSend?.();
+    if (fake.failAfterSend) {
+      throw new WahaError(fake.failAfterSend, `WAHA answered ${fake.failAfterSend}.`);
+    }
+    return { id: fake.omitId ? '' : fake.lastId, ack: 1 };
+  }
   const fake: FakeWaha = {
     session: null,
     calls: [],
     sent: [],
     registered: new Set(['923001234567']),
     failSend: null,
+    failAfterSend: null,
+    omitId: false,
+    duringSend: null,
+    lastId: '',
     unreachable: false,
     files: new Map(),
     async getSession(name) {
@@ -89,21 +109,21 @@ export function createFakeWaha(): FakeWaha {
       if (fake.failSend) throw new WahaError(422, fake.failSend);
       fake.sent.push({ kind: 'text', chatId, text });
       counter += 1;
-      return { id: `true_${chatId}_OUT${counter}`, ack: 1 };
+      return outcome(chatId, counter);
     },
     async sendImage(_session, chatId, file, caption) {
       fake.calls.push('sendImage');
       if (fake.failSend) throw new WahaError(422, fake.failSend);
       fake.sent.push({ kind: 'image', chatId, file, caption });
       counter += 1;
-      return { id: `true_${chatId}_OUT${counter}`, ack: 1 };
+      return outcome(chatId, counter);
     },
     async sendFile(_session, chatId, file, caption) {
       fake.calls.push('sendFile');
       if (fake.failSend) throw new WahaError(422, fake.failSend);
       fake.sent.push({ kind: 'file', chatId, file, caption });
       counter += 1;
-      return { id: `true_${chatId}_OUT${counter}`, ack: 1 };
+      return outcome(chatId, counter);
     },
     async download(wahaFile) {
       fake.calls.push(`download:${wahaFile}`);
@@ -144,5 +164,22 @@ export const incomingText = (from: string, body: string, id = `false_${from}_IN$
     body,
     hasMedia: false,
     _data: { notifyName: 'Sana Visitor' },
+  },
+});
+
+/** WAHA's "message sent" event for something the API sent. */
+export const sentByApi = (to: string, body: string, id: string) => ({
+  id: eventId(),
+  event: 'message.any',
+  session: 'default',
+  payload: {
+    id,
+    timestamp: 1_790_000_100,
+    from: to,
+    fromMe: true,
+    source: 'api',
+    to,
+    body,
+    hasMedia: false,
   },
 });

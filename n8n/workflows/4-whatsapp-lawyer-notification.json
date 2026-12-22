@@ -8,7 +8,7 @@
       "typeVersion": 1,
       "position": [-40, 60],
       "parameters": {
-        "content": "**4. WhatsApp Lawyer Notification**\nSends the lawyer a WhatsApp template message for each new enquiry: the visitor's name, the category and a link to the admin dashboard. Needs a WhatsApp Business Platform (Cloud API) account and an approved template named `new_enquiry`. See N8N_SETUP.md. Leave this workflow inactive, and AUTOMATION_WHATSAPP_TO empty, until then.\nReplace YOUR_PHONE_NUMBER_ID in the send node.",
+        "content": "**4. WhatsApp Lawyer Notification**\nSends the lawyer a WhatsApp template message for each new enquiry: the visitor's name, the category and a link to the admin dashboard. Needs a WhatsApp Business Platform (Cloud API) account and an approved template named `new_enquiry`. See docs/integrations/n8n.md. Leave this workflow inactive, and AUTOMATION_WHATSAPP_TO empty, until then.\nReplace YOUR_PHONE_NUMBER_ID in the send node.",
         "width": 700,
         "height": 190,
         "color": 4

@@ -1,6 +1,6 @@
 """Decides in code whether a request is for legal advice. A prompt alone can be talked around.
 
-Two rules of thumb, from `legal-content-rules`:
+Two rules of thumb, from docs/content-guidelines.md:
 
 * When unsure, decline. The fixed reply offers a consultation, so a wrong decline costs a click.
 * Booking and office questions are never advice, even when they mention a case.

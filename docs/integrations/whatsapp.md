@@ -7,9 +7,9 @@ Built and checked against **WAHA 2026.11.1, Core tier, WEBJS engine** (its OpenA
 ## Read this first
 
 - **It is not WhatsApp's official API.** WAHA drives WhatsApp Web with a linked device. WhatsApp's terms do not allow unofficial clients, and WAHA's own documentation says accounts can be blocked ("How to avoid blocking" in its docs). Use a number you can afford to lose, reply to people who wrote to you first, and do not send in bursts (this app limits each computer to 20 sends a minute). For anything critical, WAHA itself recommends an official provider.
-- **Law-firm rules apply.** Do not use it to approach people who have not contacted the firm: that is solicitation (see `legal-content-rules`, Rule 135). Do not give legal advice in a message any more than anywhere else.
-- **Cost:** WAHA Core is free and self-hosted, but needs a server of its own (it runs a browser; allow about 1 GB of memory). The app's free hosts do not give you that, so this needs a decision from you. WAHA's paid tier (Plus) is not needed or assumed.
-- **Media:** images and documents are sent through WAHA's `sendImage` and `sendFile`. Whether your WAHA tier accepts them depends on the tier; if WAHA refuses, the message is saved as "Not sent" with WAHA's reason. This could not be tested here, because sending needs a linked phone.
+- **Law-firm rules apply.** Do not use it to approach people who have not contacted the firm: that is solicitation (see [content-guidelines.md](../content-guidelines.md), Rule 135). Do not give legal advice in a message any more than anywhere else.
+- **Cost:** WAHA Core is free and self-hosted, but needs a server of its own (it runs a browser; allow about 1 GB of memory). The free hosts used for the rest of the app do not provide that, so it is a cost decision. WAHA's paid tier (Plus) is not needed or assumed.
+- **Media:** images and documents are sent through WAHA's `sendImage` and `sendFile`. Whether your WAHA tier accepts them depends on the tier; if WAHA refuses, the message is saved as "Not sent" with WAHA's reason. Check this with your own WAHA tier before relying on it.
 
 ## What it does
 
@@ -51,11 +51,11 @@ The API refuses to start if `WAHA_URL` is set without both keys, or if they are 
    ```
    (`API_PORT` is 4000 unless you changed it. The webhook address uses `host.docker.internal` because WAHA runs in Docker and the API on your computer.)
 2. Start WAHA. This reads `WAHA_API_KEY` from `server/.env`, so the key is set once; it is bound to this computer only, with the dashboard off:
-   ```powershell
+   ```bash
    docker compose up -d
    docker compose --env-file server/.env --profile waha up -d waha
    ```
-3. `npm run dev`, sign in as an Admin (the demo one is in `docs/DEMO.md`), open **WhatsApp**, press **Connect WhatsApp**. After a few seconds a QR code appears.
+3. `npm run dev`, sign in as an Admin (the demo one is in [docs/demo.md](../demo.md)), open **WhatsApp**, press **Connect WhatsApp**. After a few seconds a QR code appears.
 4. On the phone: WhatsApp, Settings, **Linked devices**, **Link a device**, scan the code. The status changes to Connected with the number.
 5. From another phone, send a message to that number: it appears in the list within seconds. Open it and reply; the ticks follow (Sent, Delivered, Read).
 
@@ -73,7 +73,7 @@ The WAHA container keeps the linked account in the `waha-sessions` volume, so it
 
 ## Test it
 
-Automated (no phone needed): `npm test -w @casebridge/server -- src/modules/whatsapp` (29 tests: session, QR, connect, disconnect, webhook signature and repeats, incoming and outgoing messages, media, delivery marks, failures, access) and `npm test -w @casebridge/client -- src/features/whatsapp` (11 tests).
+Automated (no phone needed): `npm test -w @casebridge/server -- src/modules/whatsapp` (34 tests: session, QR, connect, disconnect, webhook signature and repeats, incoming and outgoing messages, media, delivery marks, failures, sends WAHA does not confirm, access) and `npm test -w @casebridge/client -- src/features/whatsapp` (11 tests).
 
 By hand, with a linked phone:
 
@@ -84,8 +84,13 @@ By hand, with a linked phone:
 5. **Incoming and webhook:** send to the number from another phone; check `whatsappEvents` has an `evt_...` entry per event and that a repeat is not stored twice.
 6. **Errors:** stop the WAHA container: the status says it cannot be reached and sending is refused; start it again and the page recovers.
 
-## What was verified here, and what was not
+## When WAHA answers 500 but the message arrived
 
-Against a real WAHA 2026.11.1 container: creating, starting, restarting, stopping and logging out a session; the QR code shown in the app (English, Urdu and a phone-sized screen); WAHA's signed `session.status` webhooks accepted by the API; errors for a wrong key, an unreachable server and a session that is not working.
+WAHA's WhatsApp Web engine sometimes fails _after_ a message has gone out, most often in the first minutes after linking a phone ("Execution context was destroyed"). The app then shows "WhatsApp did not confirm this message. It may still have been delivered: check the phone." and, when WAHA reports the message it sent, links it and shows the real status (Sent, Delivered, Read). If the phone shows no such message it really was not sent: wait a minute or press **Restart** (the phone stays linked) and send once more. Send only one attempt at a time.
 
-**Not verified:** scanning the QR with a phone, sending text or media to WhatsApp, and receiving real messages and delivery marks. These need a linked WhatsApp account, which cannot be created here. Incoming messages were tested with webhooks signed exactly as WAHA signs them, using the payload shapes in WAHA's documentation. Treat the first real message in each direction as the final check.
+## Testing status
+
+- **Automated:** the server tests cover the session, QR, connect and disconnect, webhook signatures and repeats, incoming and outgoing messages, media, delivery marks, failures and access. The client tests cover the page.
+- **Against a real WAHA 2026.11.1 container:** creating, starting, restarting, stopping and logging out a session; the QR code shown in the app (English, Urdu and a phone-sized screen); WAHA's signed webhooks accepted by the API; errors for a wrong key, an unreachable server and a session that is not working.
+- **With a linked phone:** linking by QR, receiving messages, and sending text.
+- **Not yet verified:** sending images and documents, which depends on the WAHA tier. Treat the first real attachment you send as the final check.

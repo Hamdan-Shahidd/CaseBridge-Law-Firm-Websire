@@ -19,7 +19,7 @@ services:
       - '127.0.0.1:1025:1025'
       - '127.0.0.1:8025:8025'
 
-  # Optional automations (see N8N_SETUP.md). Not started by a plain "docker compose up":
+  # Optional automations (see docs/integrations/n8n.md). Not started by a plain "docker compose up":
   #   docker compose --profile n8n up -d n8n      then open http://localhost:5678
   n8n:
     profiles: ['n8n']
@@ -36,7 +36,7 @@ services:
     volumes:
       - n8n-data:/home/node/.n8n
 
-  # Optional WhatsApp gateway (see WAHA_SETUP.md). Not started by a plain "docker compose up":
+  # Optional WhatsApp gateway (see docs/integrations/whatsapp.md). Not started by a plain "docker compose up":
   #   docker compose --env-file server/.env --profile waha up -d waha
   # It reads WAHA_API_KEY from server/.env, so the key is set once. Bound to this computer only.
   waha:
@@ -59,7 +59,7 @@ services:
       - waha-sessions:/app/.sessions
       - waha-media:/app/.media
 
-  # Optional live-chat server (see CHATWOOT_SETUP.md). Not started by a plain "docker compose up":
+  # Optional live-chat server (see docs/integrations/chatwoot.md). Not started by a plain "docker compose up":
   #   npm run chatwoot:local      then open http://localhost:3000
   # Needs about 2 GB of memory. Settings are in chatwoot/.env (made by that command, never committed).
   chatwoot-rails:

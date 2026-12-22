@@ -28,7 +28,7 @@ export function route(
 }
 
 /**
- * Mounts routes with the chain the casebridge-api skill requires:
+ * Mounts routes with the chain docs/api-conventions.md requires:
  * rate limit → requireAuth → requirePermission → (validate → controller).
  */
 export function mountRoutes(

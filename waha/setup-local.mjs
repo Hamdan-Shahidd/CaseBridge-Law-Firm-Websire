@@ -51,4 +51,4 @@ for (let i = 0; ; i += 1) {
 console.log(`
 WAHA is running at ${port}, and the settings are in server/.env.
 Next: restart "npm run dev", sign in as an Admin, open WhatsApp, press Connect and scan the
-QR code (WhatsApp on the phone, Linked devices). Steps are in WAHA_SETUP.md.`);
+QR code (WhatsApp on the phone, Linked devices). Steps are in docs/integrations/whatsapp.md.`);

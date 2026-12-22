@@ -23,7 +23,7 @@ try {
   const result = await seedDemo({ env, password, say: (message) => console.log(`  ${message}`) });
   if (result.alreadySeeded) {
     console.log('\nThe demo firm is already here (or an earlier run stopped part way).');
-    console.log('To start again, use an empty database. See docs/DEMO.md.');
+    console.log('To start again, use an empty database. See docs/demo.md.');
   } else {
     console.log('\nDone.', JSON.stringify(result.counts));
     console.log('\nSign in at the web app with these accounts. All use the same password:');

@@ -4,7 +4,7 @@ A made-up Lahore firm to click through: five lawyers, two clerks, an Admin, twen
 
 ## Load it
 
-```powershell
+```bash
 docker compose up -d
 npm run seed:demo -w @casebridge/server
 npm run dev
@@ -53,7 +53,7 @@ Emails sent while you demo (not while seeding) appear in Mailpit at `http://loca
 
 - **Paying for a booking:** `seed:demo` leaves demo payments on with a Rs 5,000 fee. Open `/book`, go to the last step, "Pay Rs 5,000 and book", then "Simulate a successful payment". Cancel from the emailed link to see the refund.
 - **Invoices:** the first cases have one invoice paid in cash, one paid online and one waiting. As that client, open the case, Invoices, "Pay online". As the Admin, see Payments and Reports.
-- **Website assistant:** with the AI service running (see docs/progress/phase-9.md), open the public site, ask "Will I win my case?", then book through the chat. Staff read the conversation under Chats.
+- **Website assistant:** with the AI service running (see [local-development.md](local-development.md)), open the public site, ask "Will I win my case?", then book through the chat. Staff read the conversation under Chats.
 - **Drafting:** as a lawyer, open a case, Drafts, "New draft". Edit, approve, download the .docx and share it. The demo provider leaves the free text marked [to be confirmed].
 - **Tasks:** `/app/tasks` opens on this week and overdue, across every case.
 - **Messages:** open the Aslam case as the client and as the lawyer.

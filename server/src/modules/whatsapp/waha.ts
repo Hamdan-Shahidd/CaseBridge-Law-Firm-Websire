@@ -30,6 +30,7 @@ export interface WahaFile {
 }
 
 export interface WahaSentMessage {
+  /** Empty when WAHA's reply carried no usable id. */
   id: string;
   ack?: number;
 }
@@ -72,6 +73,16 @@ function reasonOf(body: unknown, fallback: string): string {
     if (typeof error === 'string' && error) return error.slice(0, 300);
   }
   return fallback;
+}
+
+/** WAHA's message id as a string: the id itself, or the `_serialized` form of an id object. */
+export function messageIdOf(id: unknown): string {
+  if (typeof id === 'string') return id.slice(0, 200);
+  if (typeof id === 'object' && id !== null) {
+    const { _serialized: serialized } = id as { _serialized?: unknown };
+    if (typeof serialized === 'string') return serialized.slice(0, 200);
+  }
+  return '';
 }
 
 export function createWahaClient(env: Env): WahaClient | null {
@@ -117,8 +128,23 @@ export function createWahaClient(env: Env): WahaClient | null {
 
   const json = async <T>(response: Response) => (await response.json()) as T;
 
-  const send = async (path: string, body: object, timeout?: number) =>
-    json<WahaSentMessage>(await call('POST', path, { body, timeout }));
+  /**
+   * A send that WAHA answered with a success code has gone out, whatever the body looks like, so
+   * an unreadable or unexpected body is never turned into a failure. The id is a string in WAHA's
+   * documents; the engine's own object form is read too. Without one, the "message sent" event
+   * links the message later.
+   */
+  const send = async (path: string, body: object, timeout?: number): Promise<WahaSentMessage> => {
+    const response = await call('POST', path, { body, timeout });
+    const reply = (await response.json().catch(() => null)) as {
+      id?: unknown;
+      ack?: unknown;
+    } | null;
+    return {
+      id: messageIdOf(reply?.id),
+      ...(typeof reply?.ack === 'number' && { ack: reply.ack }),
+    };
+  };
 
   return {
     async getSession(name) {

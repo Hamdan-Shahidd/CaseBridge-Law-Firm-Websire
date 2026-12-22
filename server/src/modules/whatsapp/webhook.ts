@@ -71,10 +71,12 @@ export function createWhatsAppWebhook(deps: {
         break;
       }
       case 'message.any': {
-        // Our own sends (source "api") are recorded when they are sent; only the phone's are new.
+        // Our own sends (source "api") are recorded when they are sent, and linked here if that
+        // call failed or lost the id; only the phone's own messages are new.
         const parsed = messagePayload.safeParse(event.payload);
-        if (parsed.success && parsed.data.fromMe && parsed.data.source !== 'api') {
-          await whatsapp.onMessage(parsed.data, 'out');
+        if (parsed.success && parsed.data.fromMe) {
+          if (parsed.data.source === 'api') await whatsapp.onOwnSend(parsed.data);
+          else await whatsapp.onMessage(parsed.data, 'out');
         }
         break;
       }

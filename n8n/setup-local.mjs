@@ -134,4 +134,4 @@ Ready. Restart the API (npm run dev) so it reads server/.env, then:
   - send the contact form, or book a consultation, on http://localhost:5173
   - read the emails at http://localhost:8025
   - n8n editor: http://localhost:5678 (create the owner account the first time)
-Workflow 4 (WhatsApp) is not active: it needs a Meta account (see N8N_SETUP.md).`);
+Workflow 4 (WhatsApp) is not active: it needs a Meta account (see docs/integrations/n8n.md).`);

@@ -1,5 +1,5 @@
 /**
- * The security review (spec P8.2): attacks tried against the real app. Each test is one attempt
+ * The security review (docs/security.md): attacks tried against the real app. Each test is one attempt
  * that must fail, so a change that reopens a hole fails here.
  */
 import jwt from 'jsonwebtoken';

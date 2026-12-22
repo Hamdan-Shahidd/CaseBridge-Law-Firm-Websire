@@ -7,7 +7,7 @@ const CASE_TEAM_AND_CLIENT = ['client', 'lawyer', 'staff', 'admin'] as const;
 /**
  * Which roles may use each permission. Routes check this before validation; services then limit
  * the records each role can reach (Lawyers: assigned cases; Clients: their own, client-visible
- * data). See docs/M1-PLAN.md for the scope column.
+ * data).
  *
  * Visitor routes (login, public pages, booking, enquiries, chat) are declared public on the route
  * itself, because a visitor has no role. Changing this table fails the snapshot test on purpose.

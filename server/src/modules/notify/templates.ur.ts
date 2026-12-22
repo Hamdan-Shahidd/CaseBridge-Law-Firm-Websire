@@ -1,5 +1,5 @@
 /**
- * The Urdu text of every email. Plain and factual, like the English (legal-content-rules skill).
+ * The Urdu text of every email. Plain and factual, like the English (docs/content-guidelines.md).
  * Each uses only the words its English template uses. Needs review by someone who reads Urdu.
  */
 const lines = (...parts: string[]) => parts.join('\n');

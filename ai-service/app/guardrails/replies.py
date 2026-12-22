@@ -1,7 +1,7 @@
 """Replies kept in code, never generated, so a prompt cannot talk the bot out of them.
 
 The Urdu and Roman Urdu wording needs a person who reads Urdu to approve it before real use
-(`legal-content-rules`). Until then `URDU_REVIEWED` stays False and docs/PLAN.md says so.
+(docs/content-guidelines.md). Until then `URDU_REVIEWED` stays False, as docs/architecture.md notes.
 """
 
 import re

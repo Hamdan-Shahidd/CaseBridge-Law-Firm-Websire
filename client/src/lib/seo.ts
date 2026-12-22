@@ -88,7 +88,7 @@ export function useJsonLd(data: Record<string, unknown>): void {
 
 /**
  * The schema.org description of the firm. Facts only: no ratings, reviews or claims
- * (legal-content-rules).
+ * (docs/content-guidelines.md).
  */
 export function legalServiceData(firm: Settings, areaNames: string[]): Record<string, unknown> {
   return {

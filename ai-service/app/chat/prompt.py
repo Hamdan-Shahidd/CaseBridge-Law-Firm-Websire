@@ -1,6 +1,6 @@
 """The system prompt and the way earlier turns are shown to the model.
 
-Wording follows the `legal-content-rules` skill: no advice, no praise, no ranking, no results.
+Wording follows docs/content-guidelines.md: no advice, no praise, no ranking, no results.
 """
 
 from app.llm.base import Message

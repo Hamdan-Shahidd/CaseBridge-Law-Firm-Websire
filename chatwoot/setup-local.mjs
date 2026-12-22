@@ -45,5 +45,5 @@ for (let i = 0; ; i += 1) {
 }
 console.log(`
 Chatwoot is running: http://localhost:3000
-First visit: create the administrator account there, then follow CHATWOOT_SETUP.md
+First visit: create the administrator account there, then follow docs/integrations/chatwoot.md
 (inbox, website token, identity token).`);

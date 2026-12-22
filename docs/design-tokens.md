@@ -1,6 +1,6 @@
 # CaseBridge design tokens
 
-Copied from `client/src/index.css` on 2026-12-05. If they ever differ, `index.css` is right: update this file to match.
+Copied from `client/src/index.css`. If they ever differ, `index.css` is right: update this file to match.
 
 Use the classes (`bg-primary`, `text-muted-foreground`, `border-input`…), never these hex values in components. Every text and border pairing is checked against WCAG 2.2 AA by `client/src/styles/__tests__/contrast.test.ts`.
 

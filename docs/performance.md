@@ -1,6 +1,6 @@
-# Lighthouse (spec P8.3)
+# Performance (Lighthouse)
 
-On 2026-11-29, branch `s13-cases`. Lighthouse 13.6.0 with its mobile defaults (simulated slow 4G, CPU 4× slower), headless Chrome, against a production build served by `vite preview` on the same computer, with made-up data. Three runs per page; the middle performance score is shown. Targets: accessibility 90+, mobile performance 80+.
+Measured on 2026-11-29 with Lighthouse 13.6.0, using its mobile defaults (simulated slow 4G, CPU 4× slower), headless Chrome, against a production build served by `vite preview` on the same computer, with made-up data. Three runs per page; the middle performance score is shown. Targets: accessibility 90+, mobile performance 80+.
 
 | Page | Performance | Accessibility | Layout shift | Largest paint |
 | --- | --- | --- | --- | --- |

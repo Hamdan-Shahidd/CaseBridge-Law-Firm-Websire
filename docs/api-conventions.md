@@ -1,11 +1,6 @@
----
-name: casebridge-api
-description: API conventions for the CaseBridge Express server - route table, Zod validation, the data/error response shape, permission and record access checks, the Origin rule, pagination, audit logging, email and API tests. Use whenever adding or changing a route, controller, service, Mongoose model, middleware or API test in server/, or an API schema in shared/, even for a small endpoint.
----
-
 # CaseBridge API conventions
 
-The endpoint list is in `docs/SPEC.md` section 5. Feature routes live under `/api/v1`. `modules/users/` is the full worked example.
+The endpoint list is in [specification.md](specification.md) section 5. Feature routes live under `/api/v1`. `modules/users/` is the full worked example.
 
 ## Where code goes
 
@@ -36,7 +31,7 @@ route('post', '/api/v1/auth/login', { public: true, rateLimit: loginLimit }, val
 
 ## Permissions
 
-`PERMISSIONS` in `shared/src/permissions.ts` maps each permission to roles. Reuse an existing permission when it fits. Adding or changing one means updating the matrix test's expected table and `docs/M1-PLAN.md`'s scope column.
+`PERMISSIONS` in `shared/src/permissions.ts` maps each permission to roles. Reuse an existing permission when it fits. Adding or changing one means updating the matrix test's expected table.
 
 ## Validation
 
@@ -128,7 +123,7 @@ Every view, create, change or deactivation of a case, document or user calls `au
 
 ## Side effects and logging
 
-- Email goes through `notifier.notify({ to, userId, templateKey, data, language })`, never nodemailer directly. Add a template to `DEFAULT_TEMPLATES` in `modules/notify/templates.ts` and follow the `legal-content-rules` skill. Pass `link` (a path in the app) so the in-app bell can open the right page. A new template also needs its name in `templates.names` in `en.json`, and any word it cannot do without in `modules/notify/template-rules.ts`.
+- Email goes through `notifier.notify({ to, userId, templateKey, data, language })`, never nodemailer directly. Add a template to `DEFAULT_TEMPLATES` in `modules/notify/templates.ts` and follow [content-guidelines.md](content-guidelines.md). Pass `link` (a path in the app) so the in-app bell can open the right page. A new template also needs its name in `templates.names` in `en.json`, and any word it cannot do without in `modules/notify/template-rules.ts`.
 - An email that reports a change which must not be lost or sent by mistake is queued inside that change's transaction with `notifier.queue(input, session)`, then `notifier.flush(ids)` after the commit. See `modules/hearings/service.ts`.
 - Log with `req.log`. Never log passwords, tokens, cookies, email addresses, request bodies, query strings or case facts.
 - New environment variables go in `config/env.ts` and `.env.example` together.

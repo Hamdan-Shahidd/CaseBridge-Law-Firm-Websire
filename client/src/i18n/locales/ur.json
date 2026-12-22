@@ -1997,7 +1997,7 @@
       "disconnected": "منقطع"
     },
     "detail": {
-      "NOT_CONFIGURED": "اس سرور پر واٹس ایپ ترتیب نہیں دیا گیا۔ WAHA_SETUP.md دیکھیں۔",
+      "NOT_CONFIGURED": "اس سرور پر واٹس ایپ ترتیب نہیں دیا گیا۔ docs/integrations/whatsapp.md دیکھیں۔",
       "UNREACHABLE": "WAHA، یعنی واٹس ایپ سروس، سے رابطہ نہیں ہو سکا۔",
       "NOT_CREATED": "ابھی کوئی واٹس ایپ نمبر منسلک نہیں ہے۔",
       "STOPPED": "واٹس ایپ رکا ہوا ہے۔",

@@ -120,7 +120,7 @@ export function createApp({
   );
 
   // WAHA's incoming-message notices prove themselves with a signature over the bytes as sent.
-  const whatsapp = createWhatsAppService({ env, waha });
+  const whatsapp = createWhatsAppService({ env, waha, logger });
   app.post(
     '/api/v1/whatsapp/webhook',
     express.raw({ type: () => true, limit: '1mb' }),

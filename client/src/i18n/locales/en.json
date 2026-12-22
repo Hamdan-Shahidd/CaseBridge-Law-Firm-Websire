@@ -1997,7 +1997,7 @@
       "disconnected": "Disconnected"
     },
     "detail": {
-      "NOT_CONFIGURED": "WhatsApp is not set up on this server. See WAHA_SETUP.md.",
+      "NOT_CONFIGURED": "WhatsApp is not set up on this server. See docs/integrations/whatsapp.md.",
       "UNREACHABLE": "WAHA, the WhatsApp service, cannot be reached.",
       "NOT_CREATED": "No WhatsApp number is linked yet.",
       "STOPPED": "WhatsApp is stopped.",

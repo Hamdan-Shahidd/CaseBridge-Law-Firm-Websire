@@ -1,15 +1,10 @@
----
-name: casebridge-ui
-description: UI conventions for the CaseBridge React client - colour tokens, type and spacing, shadcn/ui components, form patterns, loading, empty and error states, accessibility, translations and Urdu right-to-left layout. Use whenever creating or changing a page, component, form, table, style or user-facing string in client/, even a small visual tweak.
----
-
 # CaseBridge UI conventions
 
 The live reference is `/styleguide` (development builds, or `VITE_SHOW_STYLEGUIDE=true`): every token, component and state, in light, dark and right to left. Check new UI against it.
 
 ## Look
 
-An editorial look for a Pakistani law firm, still easy to read on a cheap phone: navy, gold and cream; Fraunces headings over Inter; light sections alternate with full-width dark ones; borders rather than shadows. The type and the bridge motifs come from the CaseBridge Brand Guidelines v1.0; the colours were changed on 2026-12-05 (see `docs/PLAN.md`).
+An editorial look for a Pakistani law firm, still easy to read on a cheap phone: navy, gold and cream; Fraunces headings over Inter; light sections alternate with full-width dark ones; borders rather than shadows. The type and the bridge motifs come from the CaseBridge Brand Guidelines v1.0.
 
 The brand's signature pieces live in `client/src/components/brand/`. Reuse them rather than adding new decoration:
 
@@ -25,7 +20,7 @@ Public page parts are in `features/public/components/`: `PublicHeader` (the dark
 
 ## Colour
 
-Tokens live in `client/src/index.css` (`:root` and `.dark`); every final value, light and dark, is listed in [tokens.md](tokens.md). Use their classes only; no hex values or Tailwind palette classes (`bg-slate-100`).
+Tokens live in `client/src/index.css` (`:root` and `.dark`); every final value, light and dark, is listed in [design-tokens.md](design-tokens.md). Use their classes only; no hex values or Tailwind palette classes (`bg-slate-100`).
 
 - `background` (White, `#e8e7e6`) for the page; `card` for cards and dialogs.
 - `foreground` (ink) for text; `muted-foreground` (warm grey on light, sand on dark) for supporting text and labels.
@@ -55,7 +50,7 @@ Fraunces speaks (headings), Inter works (everything tapped, typed or read in a f
 | The firm name                | `type-wordmark`   | Fraunces |
 | An Urdu word beside a title  | `type-nastaliq`   | Nastaliq |
 
-Sizes are in [tokens.md](tokens.md). Add `type-figures` where numbers line up. Sentence case for headings, buttons and text; caps only through `type-label` and `type-wordmark`. Italic Fraunces is for numerals and the tagline. Text columns stay within `max-w-prose`.
+Sizes are in [design-tokens.md](design-tokens.md). Add `type-figures` where numbers line up. Sentence case for headings, buttons and text; caps only through `type-label` and `type-wordmark`. Italic Fraunces is for numerals and the tagline. Text columns stay within `max-w-prose`.
 
 Spacing is the 4px grid: `gap-2`–`gap-4` inside a component, `gap-6` between groups, `gap-10`–`gap-14` between page sections. Public pages sit in a `max-w-6xl` column (the home page is full-bleed), signed-in pages in `max-w-5xl`, both with `px-4 sm:px-6`. Corners are nearly square (`--radius` 0.2rem).
 
@@ -118,7 +113,7 @@ Feature code goes in `client/src/features/<module>/{api,components,pages}`. Rout
 - `useAuth()` (`features/auth/auth-context.ts`) gives `{ status: 'loading' | 'error' | 'anonymous' | 'authenticated', user }`.
 - Protect an area with a guard route: `ClientArea`, `TeamArea` or `AdminArea` (`features/auth/components/RequireRole.tsx`), or `<RequireRole roles={...} />`. Visitors go to `/login?next=…`; other roles see the 403 page. This only shapes the UI: the API checks again.
 - `homePathFor(role)` gives each role's landing page: `/portal` for clients, `/app` for the firm.
-- Sign out with `useSignOut()`: it ends the server session, then does a full page load of `/login`. Don't replace it with in-app navigation (see the M1 notes in `docs/PLAN.md`).
+- Sign out with `useSignOut()`: it ends the server session, then does a full page load of `/login`. Don't replace it with in-app navigation: the full page load leaves nothing from the session in memory, which matters on shared office computers, and no page or guard can react to a half-finished sign-out.
 - Files that export hooks or helpers must not also export components (hot reload breaks); put them in a `.ts` file.
 
 ## Data
@@ -164,7 +159,7 @@ Feature code goes in `client/src/features/<module>/{api,components,pages}`. Rout
 - No literal strings in components. Add a key to `i18n/locales/en.json` and use `t()`; a missing key is a type error.
 - Add every new key to `i18n/locales/ur.json` too: a test fails if the keys or `{{placeholders}}` differ. The switch is `LanguageToggle`; change language only through `setLanguage()` in `i18n/language.ts`.
 - Do not build sentences from pieces; use interpolation, because Urdu word order differs.
-- Public copy also follows the `legal-content-rules` skill. The "not legal advice" disclaimer stays on every page.
+- Public copy also follows [content-guidelines.md](content-guidelines.md). The "not legal advice" disclaimer stays on every page.
 - Show dates and times in Asia/Karachi.
 
 ## Right to left

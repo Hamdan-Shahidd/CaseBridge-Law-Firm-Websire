@@ -10,7 +10,7 @@ Optional background automations for the website. With them off (the default) not
 | 4   | WhatsApp Lawyer Notification | A new enquiry (only if you set it up) | WhatsApp message with the visitor's name, category and a link to the dashboard.        |
 | 5   | Daily Summary Email          | Every day at 08:00 (Asia/Karachi)     | New enquiries, new consultations, upcoming consultations, enquiries still waiting.     |
 
-Workflow files: [`n8n/workflows/`](n8n/workflows/).
+Workflow files: [`n8n/workflows/`](../../n8n/workflows/).
 
 ## How it fits together
 
@@ -43,7 +43,7 @@ Self-hosted n8n is free. n8n Cloud is a paid plan: avoid it unless you want it.
 
 **Locally, with Docker** (included in `docker-compose.yml`, off by default):
 
-```powershell
+```bash
 docker compose up -d
 docker compose --profile n8n up -d n8n
 ```

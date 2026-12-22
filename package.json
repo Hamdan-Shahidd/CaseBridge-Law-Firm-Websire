@@ -1,6 +1,7 @@
 {
   "name": "casebridge",
   "version": "0.1.0",
+  "description": "Website and client portal for law firms, in English and Urdu",
   "private": true,
   "type": "module",
   "workspaces": [

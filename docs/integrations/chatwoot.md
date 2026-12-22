@@ -6,11 +6,11 @@ It is separate from the site's own assistant (the "Questions and booking" button
 
 ## Cost, before you start
 
-Chatwoot is either **self-hosted** (open source, but it needs its own server with PostgreSQL and Redis, roughly 2 GB of memory: not something the free hosts in `docs/PLAN.md` provide) or **Chatwoot Cloud** (a paid plan after a trial). Neither fits "free tiers only" without a decision from you. The widget code does nothing until you configure it, so nothing here forces that choice.
+Chatwoot is either **self-hosted** (open source, but it needs its own server with PostgreSQL and Redis, roughly 2 GB of memory: not something the free hosts listed in [architecture.md](../architecture.md) provide) or **Chatwoot Cloud** (a paid plan after a trial). Neither fits a free-tier-only budget, so enabling live chat is a deliberate choice. The widget code does nothing until it is configured.
 
 ## Run Chatwoot on your laptop (Docker)
 
-```powershell
+```bash
 npm run chatwoot:local
 ```
 
@@ -51,7 +51,7 @@ The two client variables are read under exactly these names (no `VITE_` prefix):
 3. Same tab: turn on **Enforce user identity validation** and copy the **Identity validation token** into `CHATWOOT_IDENTITY_KEY` in `server/.env`. Restart the API.
 4. **Settings, Widget Builder** (same inbox):
    - Widget colour: `#14284b` (the site's primary colour).
-   - Welcome heading and tagline. Suggested, within the project's content rules (`legal-content-rules`: no promotion, no advice):
+   - Welcome heading and tagline. Suggested, within the project's content rules ([content-guidelines.md](../content-guidelines.md): no promotion, no advice):
      - Heading: `Chat with the office`
      - Tagline: `Ask about office hours, booking or how to reach us. We cannot give legal advice in this chat.`
    - Position and dark mode are set by the site; the colour and welcome text are set here, because Chatwoot only reads them from the inbox.
@@ -68,7 +68,7 @@ With a Chatwoot server (see Chatwoot's self-hosting docs; its Docker Compose set
 2. `client/.env`: `CHATWOOT_BASE_URL=http://localhost:3000` (your Chatwoot address) and `CHATWOOT_WEBSITE_TOKEN=<token>`. `server/.env`: `CHATWOOT_IDENTITY_KEY=<token>`.
 3. `npm run dev`, open http://localhost:5173. A round button appears at the bottom left. Send a message and answer it from the Chatwoot dashboard.
 4. Anonymous: the conversation's contact is a random visitor name.
-5. Signed in (for example the demo client in `docs/DEMO.md`, after `npm run seed:demo`): open `/portal`. The contact in Chatwoot shows the client's name and email. Sign out and open the site again: a new anonymous contact.
+5. Signed in (for example the demo client in [docs/demo.md](../demo.md), after `npm run seed:demo`): open `/portal`. The contact in Chatwoot shows the client's name and email. Sign out and open the site again: a new anonymous contact.
 6. Check `/book`, `/pay/...` and `/app`: no button. Check a phone-sized window and the Urdu version.
 7. The browser console should show no errors from the widget.
 
@@ -77,5 +77,5 @@ With a Chatwoot server (see Chatwoot's self-hosting docs; its Docker Compose set
 - Set the two client variables in the web host (Vercel) and rebuild; set `CHATWOOT_IDENTITY_KEY` on the API host and restart it.
 - Put the site's exact address in the inbox's domain setting, and use HTTPS for Chatwoot.
 - **If you add a Content-Security-Policy** (the security review recommends one), allow the Chatwoot address in `script-src`, `style-src`, `img-src`, `connect-src` (including `wss://` for live updates) and `frame-src`.
-- **Privacy page:** Chatwoot sets cookies in the visitor's browser and stores what they write, and for signed-in people their name and email, on the Chatwoot server. The Privacy page should say so. That wording is yours to write; it is not added here.
+- **Privacy page:** Chatwoot sets cookies in the visitor's browser and stores what they write, and for signed-in people their name and email, on the Chatwoot server. The Privacy page should say so. Add that wording to the Privacy page before enabling live chat.
 - Agents see client names and emails in the inbox: give accounts only to people who may.

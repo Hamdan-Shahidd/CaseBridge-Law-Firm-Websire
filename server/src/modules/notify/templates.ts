@@ -37,7 +37,7 @@ export interface EmailTemplate {
 }
 
 /**
- * Starting text for each email. Plain and factual (see the legal-content-rules skill).
+ * Starting text for each email. Plain and factual (see docs/content-guidelines.md).
  * Admins can edit them. The Urdu text is in templates.ur.ts.
  */
 const ENGLISH: Record<TemplateKey, EmailTemplate> = {

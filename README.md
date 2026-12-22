@@ -38,7 +38,7 @@ Copy `.env.example` to `.env` in `server/`, `client/` and `ai-service/`. In `ser
 node -e "console.log(crypto.randomBytes(48).toString('base64url'))"
 ```
 
-Add either a made-up firm to click through (see [docs/DEMO.md](docs/DEMO.md) for its accounts):
+Add either a made-up firm to click through (see [docs/demo.md](docs/demo.md) for its accounts):
 
 ```bash
 npm run seed:demo -w @casebridge/server
@@ -87,10 +87,25 @@ npm run test:e2e
 
 The first server test run downloads a MongoDB binary of about 780 MB. The end-to-end journeys need Docker, uv and Chrome.
 
-## Documents
+## Optional integrations
 
-- [docs/SPEC.md](docs/SPEC.md): features
-- [docs/PLAN.md](docs/PLAN.md): decisions and build order
-- [docs/DEMO.md](docs/DEMO.md): the demo firm
+Each is off until configured, and the site works without them.
+
+| Integration | What it adds                                                   | Guide                                                          |
+| ----------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| n8n         | Email notifications, appointment reminders and a daily summary | [docs/integrations/n8n.md](docs/integrations/n8n.md)           |
+| Chatwoot    | A live-chat widget for visitors and clients                    | [docs/integrations/chatwoot.md](docs/integrations/chatwoot.md) |
+| WAHA        | A WhatsApp inbox for staff                                     | [docs/integrations/whatsapp.md](docs/integrations/whatsapp.md) |
+| Safepay     | Online payments for bookings and invoices                      | [docs/architecture.md](docs/architecture.md)                   |
+
+## Documentation
+
+- [docs/specification.md](docs/specification.md): what the product does
+- [docs/architecture.md](docs/architecture.md): design decisions, libraries, hosting and risks
+- [docs/local-development.md](docs/local-development.md): every setting and key, setup and troubleshooting
+- [docs/api-conventions.md](docs/api-conventions.md), [docs/ui-conventions.md](docs/ui-conventions.md), [docs/design-tokens.md](docs/design-tokens.md), [docs/content-guidelines.md](docs/content-guidelines.md): how code and copy are written
+- [docs/security.md](docs/security.md) and [docs/performance.md](docs/performance.md): review results
+- [docs/demo.md](docs/demo.md): the demo firm and a short tour
+- [CONTRIBUTING.md](CONTRIBUTING.md): commands, rules and checks
 
 All people, cases and firm details in the seed data are made up. The Urdu text has not yet been reviewed by a native reader, and the project has not been reviewed for use with real clients.

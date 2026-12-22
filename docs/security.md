@@ -1,6 +1,6 @@
-# Security review (spec P8.2)
+# Security review
 
-On 2026-11-29, branch `s13-cases`, against the OWASP Top 10 (2021) and spec section 6. The attacks tried are kept as tests in `server/src/http/__tests__/security.test.ts`, beside the existing route-access and record-access tests.
+Reviewed against the OWASP Top 10 (2021) and the non-functional requirements in [specification.md](specification.md) section 6. The attacks tried are kept as tests in `server/src/http/__tests__/security.test.ts`, beside the existing route-access and record-access tests.
 
 ## Findings
 
@@ -22,7 +22,7 @@ No High or Medium finding is left open.
 
 ## What held
 
-- **Access (A01):** every route as every role (`route-access.test.ts`); every case, document, hearing, checklist, message and task route as an unassigned Lawyer and as another case's client (`access.test.ts`); 29 direct API calls and 21 typed addresses by a client in the browser (phase 8).
+- **Access (A01):** every route as every role (`route-access.test.ts`); every case, document, hearing, checklist, message and task route as an unassigned Lawyer and as another case's client (`access.test.ts`); 29 direct API calls and 21 typed addresses by a client in the browser.
 - **Injection (A03):** operators in a login body and in query strings; `__proto__` and unknown fields in a body.
 - **Sessions and cookies (A07):** forged, unsigned, foreign-issuer and foreign-audience tokens; changes from another site's origin; `HttpOnly`, `SameSite`, the refresh cookie's path, and `Secure` in production.
 - **Uploads:** a program, HTML and SVG named as PDF or PNG; wrong endings; over 10 MB; two files where one is allowed. Downloads are attachments with `nosniff`, a line break in a file name cannot add a header, and a changed link is refused.
@@ -34,5 +34,5 @@ No High or Medium finding is left open.
 ## Spec section 6 gaps (not vulnerabilities)
 
 - "Clients can download their data" is not built.
-- The 500 ms target is unmeasured (Lighthouse: see lighthouse.md).
+- The 500 ms target is unmeasured (see [performance.md](performance.md)).
 - Daily backups depend on the Atlas plan at deployment.

@@ -14,6 +14,7 @@ import {
   type WhatsAppStatus,
 } from '@casebridge/shared';
 import mongoose, { type Types } from 'mongoose';
+import type { Logger } from 'pino';
 import type { Env } from '../../config/env.js';
 import { escapeRegex } from '../../lib/escape-regex.js';
 import { AppError } from '../../middleware/errors.js';
@@ -63,6 +64,19 @@ const RANK: Record<WhatsAppMessageStatus, number> = {
 };
 
 const isDuplicate = (error: unknown) => (error as { code?: number }).code === 11000;
+
+/**
+ * What a failed send says. A 5xx or no answer means WAHA may have sent it anyway (the engine can
+ * fail after the message has left), so that is said instead of "could not be sent".
+ */
+function failureText(error: unknown): string {
+  if (error instanceof WahaError) {
+    return error.status === null || error.status >= 500
+      ? 'WhatsApp did not confirm this message. It may still have been delivered: check the phone.'
+      : error.message;
+  }
+  return 'The message could not be sent.';
+}
 
 const off = () => new AppError(503, 'WHATSAPP_OFF', 'WhatsApp is not set up on this server.');
 
@@ -120,8 +134,12 @@ export function toMessage(record: StoredMessage, names: Map<string, string>): Wh
   };
 }
 
-export function createWhatsAppService(deps: { env: Env; waha: WahaClient | null }) {
-  const { env, waha } = deps;
+export function createWhatsAppService(deps: {
+  env: Env;
+  waha: WahaClient | null;
+  logger?: Logger | undefined;
+}) {
+  const { env, waha, logger } = deps;
   const sessionName = env.WAHA_SESSION;
 
   function webhookConfig() {
@@ -446,8 +464,8 @@ export function createWhatsAppService(deps: { env: Env; waha: WahaClient | null 
       });
 
       let failure: string | null = null;
+      let sent: { id: string; ack?: number | undefined } | undefined;
       try {
-        let sent;
         if (checked && file) {
           const data = {
             mimetype: checked.mimeType,
@@ -461,27 +479,43 @@ export function createWhatsAppService(deps: { env: Env; waha: WahaClient | null 
         } else {
           sent = await waha.sendText(sessionName, conversation.chatId, input.text);
         }
+      } catch (error) {
+        failure = failureText(error);
+        logger?.warn(
+          { err: error, status: error instanceof WahaError ? error.status : undefined },
+          'WhatsApp send was not confirmed by WAHA',
+        );
+        // WAHA's "message sent" event may already have linked this message: then it did go out.
+        await WhatsAppMessageModel.updateOne(
+          { _id: message._id, wahaId: null },
+          { status: 'failed', error: failure },
+        );
+      }
+
+      if (sent) {
+        // WAHA accepted it, so it has gone out. A problem saving the id never makes it a failure.
+        const next = statusOfAck(sent.ack ?? 1);
+        const status = next === 'pending' ? 'sent' : next;
         try {
           await WhatsAppMessageModel.updateOne(
             { _id: message._id },
-            {
-              wahaId: sent.id,
-              status:
-                statusOfAck(sent.ack ?? 1) === 'pending' ? 'sent' : statusOfAck(sent.ack ?? 1),
-            },
+            { status, ...(sent.id && { wahaId: sent.id }) },
           );
         } catch (error) {
-          // The webhook already recorded this message from the phone's side: keep that one.
-          if (!isDuplicate(error)) throw error;
-          await WhatsAppMessageModel.updateOne({ wahaId: sent.id }, { sentBy: actor.id });
-          await WhatsAppMessageModel.deleteOne({ _id: message._id });
+          if (isDuplicate(error)) {
+            // The webhook already recorded this message from the phone's side: keep that one.
+            await WhatsAppMessageModel.updateOne({ wahaId: sent.id }, { sentBy: actor.id });
+            await WhatsAppMessageModel.deleteOne({ _id: message._id });
+          } else {
+            logger?.error(
+              { err: error },
+              'WhatsApp message sent, but its record could not be saved',
+            );
+            await WhatsAppMessageModel.updateOne({ _id: message._id }, { status: 'sent' }).catch(
+              () => undefined,
+            );
+          }
         }
-      } catch (error) {
-        failure = error instanceof WahaError ? error.message : 'The message could not be sent.';
-        await WhatsAppMessageModel.updateOne(
-          { _id: message._id },
-          { status: 'failed', error: failure },
-        );
       }
 
       const updated = await WhatsAppConversationModel.findOneAndUpdate(
@@ -602,6 +636,34 @@ export function createWhatsAppService(deps: { env: Env; waha: WahaClient | null 
           { _id: conversation._id },
           { $inc: { unread: 1 } },
         );
+      }
+    },
+
+    /**
+     * WAHA's "message sent" event for something this app sent through the API. The app's own record
+     * normally has its id already; when the send call failed or came back without one, this links
+     * the two so delivery and read marks reach it and it no longer shows as failed.
+     */
+    async onOwnSend(message: IncomingMessage) {
+      const chatId = message.to;
+      if (!chatId) return;
+      const conversation = await WhatsAppConversationModel.findOne({ chatId }, { _id: 1 }).lean();
+      if (!conversation) return;
+      const since = new Date(Date.now() - 10 * 60_000);
+      try {
+        await WhatsAppMessageModel.findOneAndUpdate(
+          {
+            conversationId: conversation._id,
+            direction: 'out',
+            wahaId: null,
+            body: message.body ?? '',
+            createdAt: mongoose.trusted({ $gte: since }),
+          },
+          { $set: { wahaId: message.id, status: 'sent' }, $unset: { error: 1 } },
+          { sort: { createdAt: -1 } },
+        );
+      } catch (error) {
+        if (!isDuplicate(error)) throw error;
       }
     },
 
