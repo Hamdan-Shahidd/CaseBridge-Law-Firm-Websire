@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadEnv } from '../env.js';
 
@@ -13,6 +14,20 @@ describe('loadEnv', () => {
 
     expect(env.CORS_ORIGINS).toEqual(['http://localhost:5173', 'https://www.example.com']);
     expect(env.PORT).toBe(4000);
+  });
+
+  it('accepts the settings file shipped in the repository once a secret is set', () => {
+    const entries = readFileSync(new URL('../../../.env.example', import.meta.url), 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => /^[A-Z0-9_]+=/.test(line))
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]);
+    const example = {
+      ...Object.fromEntries(entries as [string, string][]),
+      JWT_ACCESS_SECRET: valid.JWT_ACCESS_SECRET,
+    };
+
+    expect(() => loadEnv(example)).not.toThrow();
+    expect(loadEnv(example).API_PUBLIC_URL).toBe('http://localhost:4000');
   });
 
   it('prefers API_PORT, and falls back to the PORT a host sets', () => {

@@ -133,7 +133,7 @@ const envSchema = z.object({
   /** Folder for the local store, relative to server/. */
   STORAGE_DIR: z.string().min(1).default('.storage'),
   /** The API's own public address, used in local download links. */
-  API_PUBLIC_URL: originSchema.optional(),
+  API_PUBLIC_URL: z.union([z.literal('').transform(() => undefined), originSchema]).optional(),
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().optional(),
   S3_BUCKET: z.string().optional(),
